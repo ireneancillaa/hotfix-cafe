@@ -35,7 +35,8 @@ Each run spans **5 consecutive shifts (Day 1 to Day 5)**, taking roughly 8 to 10
 
 ## Key Features
 
-- **5 Escalating Shifts & Boss Fight:** Four distinct bug critter archetypes (*Glitch Beetle*, *Leak Slime*, *Lag Drone*, *Spaghetti Brute*) culminating in the Day 5 Friday Release Boss.
+- **5 Escalating Shifts, Unique Floor Obstacles & Boss Fight:** Four distinct bug critter archetypes (*Glitch Beetle*, *Leak Slime*, *Lag Drone*, *Spaghetti Brute*) across a spacious `2400 × 1650` diner floor with unique obstacle layouts per day (Pastry Counters, Syrup Booths, Neon Pillars, Kitchen Dividers, and Day 5 Server Racks) plus a desktop Mini-Map and the Friday Release Boss. Day 5 victories preserve your run progress instead of resetting.
+- **Espresso Overclock, Order Bells & Ricochet Rush:** Dashing spills **Boiling Espresso Puddles** that slow/burn bugs and **Overclock** bullets flying through them (`+50%` damage, speed, pierce, and wall-bounce). Fight inside glowing **Live Diner Order Bells** to serve cups, earn bonus Tips, and build a **Caffeine Rush Streak** that unlocks **Ricochet Shots** at Streak `3+`.
 - **House Brews & Build Synergy:** Four pre-shift brews (*Double Espresso*, *Matcha Fizz*, *Caramel Latte*, *Nitro Cold Brew*), four permanent diner upgrades, and eight in-arena level-up power-ups (*Bean Blaster*, *Steam Mug Orbit*, *Foam Shockwave*, *Frother Laser*, and more).
 - **Play as Guest or Local Account Save:** Jump in immediately as a Guest (temporary session memory) or create a local account via Login/Register to persist shift progress and career stats across browser sessions.
 - **Bilingual UI (English & Bahasa Indonesia):** Defaults to English with instant switching to Bahasa Indonesia in Settings. Language preferences persist across reloads and logouts.

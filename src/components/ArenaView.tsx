@@ -40,6 +40,11 @@ const INITIAL_HUD: ArenaHudSnapshot = {
   bossHp: 0,
   bossMaxHp: 0,
   bossActive: false,
+  rushStreak: 0,
+  rushTimerRatio: 0,
+  ordersServed: 0,
+  bellActive: false,
+  bellProgress: 0,
   qte: { active: false, sequence: [], currentIndex: 0, timeLeftSec: 0, totalTimeSec: 3.2 },
 };
 
@@ -239,12 +244,46 @@ export function ArenaView({
 
           {/* Center: Timer / Boss HP */}
           <div className="flex flex-col items-center gap-2">
-            <div className="rounded-xl border-2 border-diner-amber bg-diner-panel/95 px-4 py-1.5 text-center">
-              <div className="font-mono text-2xl font-extrabold text-diner-amber tabular-nums">
-                {String(Math.floor(timeLeft / 60)).padStart(2, '0')}:
-                {String(timeLeft % 60).padStart(2, '0')}
+            <div className="flex items-center gap-2">
+              <div className="rounded-xl border-2 border-diner-amber bg-diner-panel/95 px-4 py-1.5 text-center">
+                <div className="font-mono text-2xl font-extrabold text-diner-amber tabular-nums">
+                  {String(Math.floor(timeLeft / 60)).padStart(2, '0')}:
+                  {String(timeLeft % 60).padStart(2, '0')}
+                </div>
               </div>
+
+              {hud.rushStreak > 0 && (
+                <div
+                  className={`rounded-xl border-2 bg-diner-panel/95 px-3 py-1.5 text-center ${
+                    hud.rushStreak >= 3 ? 'border-diner-teal' : 'border-diner-amber'
+                  }`}
+                >
+                  <div
+                    className={`font-mono text-xs font-extrabold tabular-nums ${
+                      hud.rushStreak >= 3 ? 'text-diner-teal' : 'text-diner-amber'
+                    }`}
+                  >
+                    {hud.rushStreak >= 3
+                      ? t('ricochetRushLabel', { streak: hud.rushStreak })
+                      : t('rushStreakLabel', { streak: hud.rushStreak })}
+                  </div>
+                  <div className="mt-1 h-1.5 w-20 overflow-hidden rounded bg-diner-bg">
+                    <div
+                      className={`h-full transition-all duration-100 ${
+                        hud.rushStreak >= 3 ? 'bg-diner-teal' : 'bg-diner-amber'
+                      }`}
+                      style={{ width: `${Math.round(hud.rushTimerRatio * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
+
+            {hud.bellActive && (
+              <div className="flex items-center gap-2 rounded-lg border border-diner-amber/80 bg-diner-panel/95 px-3 py-1 font-mono text-[11px] font-bold text-diner-amber">
+                <span>{t('orderBellHud', { pct: hud.bellProgress })}</span>
+              </div>
+            )}
 
             {hud.bossActive && (
               <div className="w-56 rounded-xl border-2 border-diner-coral bg-diner-panel/95 px-3 py-2 sm:w-72">

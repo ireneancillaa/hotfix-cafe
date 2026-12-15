@@ -124,6 +124,11 @@ export interface ArenaHudSnapshot {
   bossHp: number;
   bossMaxHp: number;
   bossActive: boolean;
+  rushStreak: number; // 0..5
+  rushTimerRatio: number; // 0..1
+  ordersServed: number;
+  bellActive: boolean;
+  bellProgress: number; // 0..100
   qte: QteState;
 }
 

@@ -46,7 +46,38 @@ interface Projectile extends Poolable {
   damage: number;
   life: number;
   pierce: number;
+  overclocked: boolean;
+  ricochetLeft: number;
   color: string;
+}
+
+interface EspressoPuddle {
+  x: number;
+  y: number;
+  radius: number;
+  life: number;
+  maxLife: number;
+  burnTick: number;
+}
+
+interface OrderBellStation {
+  active: boolean;
+  x: number;
+  y: number;
+  radius: number;
+  progress: number; // 0..100
+  pulsePhase: number;
+}
+
+type ObstacleStyle = 'counter' | 'booth' | 'pillar' | 'divider' | 'server_rack';
+
+interface ArenaObstacle {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  style: ObstacleStyle;
+  label?: string;
 }
 
 interface PickupGem extends Poolable {
@@ -109,9 +140,78 @@ export interface ArenaRuntimeOptions {
   screenShake: boolean;
 }
 
-const WORLD_WIDTH = 1600;
-const WORLD_HEIGHT = 1100;
+const WORLD_WIDTH = 2400;
+const WORLD_HEIGHT = 1650;
 const QTE_KEYS: QteKey[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+
+function buildDayObstacles(day: number): ArenaObstacle[] {
+  const cx = WORLD_WIDTH / 2;
+  const cy = WORLD_HEIGHT / 2;
+
+  if (day <= 1) {
+    // Day 1: Open Pastry Countertop — 4 symmetrical display counters, wide open center
+    return [
+      { x: cx - 540, y: cy - 360, w: 220, h: 72, style: 'counter', label: 'PASTRY' },
+      { x: cx + 320, y: cy - 360, w: 220, h: 72, style: 'counter', label: 'ESPRESSO' },
+      { x: cx - 540, y: cy + 288, w: 220, h: 72, style: 'counter', label: 'CAKES' },
+      { x: cx + 320, y: cy + 288, w: 220, h: 72, style: 'counter', label: 'PICKUP' },
+    ];
+  }
+
+  if (day === 2) {
+    // Day 2: Syrup Diner Booth Lanes — horizontal booths forming tactical kiting aisles
+    return [
+      { x: 340, y: 310, w: 300, h: 78, style: 'booth', label: 'BOOTH A' },
+      { x: 340, y: cy - 39, w: 260, h: 78, style: 'booth', label: 'BOOTH B' },
+      { x: 340, y: WORLD_HEIGHT - 388, w: 300, h: 78, style: 'booth', label: 'BOOTH C' },
+      { x: WORLD_WIDTH - 640, y: 310, w: 300, h: 78, style: 'booth', label: 'BOOTH D' },
+      { x: WORLD_WIDTH - 600, y: cy - 39, w: 260, h: 78, style: 'booth', label: 'BOOTH E' },
+      { x: WORLD_WIDTH - 640, y: WORLD_HEIGHT - 388, w: 300, h: 78, style: 'booth', label: 'BOOTH F' },
+      { x: cx - 120, y: 290, w: 240, h: 64, style: 'counter', label: 'SYRUP BAR' },
+      { x: cx - 120, y: WORLD_HEIGHT - 354, w: 240, h: 64, style: 'counter', label: 'WAFFLES' },
+    ];
+  }
+
+  if (day === 3) {
+    // Day 3: Night Courier Crossroad — diagonal neon pillars & flanking espresso bars
+    return [
+      { x: cx - 320, y: cy - 42, w: 140, h: 84, style: 'counter', label: 'DISPATCH' },
+      { x: cx + 180, y: cy - 42, w: 140, h: 84, style: 'counter', label: 'EXPRESS' },
+      { x: cx - 640, y: cy - 420, w: 92, h: 92, style: 'pillar' },
+      { x: cx + 548, y: cy - 420, w: 92, h: 92, style: 'pillar' },
+      { x: cx - 640, y: cy + 328, w: 92, h: 92, style: 'pillar' },
+      { x: cx + 548, y: cy + 328, w: 92, h: 92, style: 'pillar' },
+      { x: cx - 46, y: 240, w: 92, h: 92, style: 'pillar' },
+      { x: cx - 46, y: WORLD_HEIGHT - 332, w: 92, h: 92, style: 'pillar' },
+    ];
+  }
+
+  if (day === 4) {
+    // Day 4: Midnight Rush Partitioned Kitchen — staggered vertical/horizontal dividers with wide doorways
+    return [
+      { x: cx - 460, y: 220, w: 68, h: 360, style: 'divider' },
+      { x: cx - 460, y: WORLD_HEIGHT - 580, w: 68, h: 360, style: 'divider' },
+      { x: cx + 392, y: 220, w: 68, h: 360, style: 'divider' },
+      { x: cx + 392, y: WORLD_HEIGHT - 580, w: 68, h: 360, style: 'divider' },
+      { x: cx - 180, y: 340, w: 360, h: 64, style: 'counter', label: 'HOT PLATE' },
+      { x: cx - 180, y: WORLD_HEIGHT - 404, w: 360, h: 64, style: 'counter', label: 'VLOG CAM' },
+      { x: 260, y: cy - 44, w: 220, h: 88, style: 'booth' },
+      { x: WORLD_WIDTH - 480, y: cy - 44, w: 220, h: 88, style: 'booth' },
+    ];
+  }
+
+  // Day 5: Friday Release Server-Diner Coliseum — octagonal ring of Server Racks around Boss floor
+  return [
+    { x: cx - 430, y: cy - 350, w: 120, h: 96, style: 'server_rack', label: 'DB-01' },
+    { x: cx + 310, y: cy - 350, w: 120, h: 96, style: 'server_rack', label: 'DB-02' },
+    { x: cx - 430, y: cy + 254, w: 120, h: 96, style: 'server_rack', label: 'API-01' },
+    { x: cx + 310, y: cy + 254, w: 120, h: 96, style: 'server_rack', label: 'API-02' },
+    { x: cx - 780, y: cy - 52, w: 110, h: 104, style: 'server_rack', label: 'CDN-W' },
+    { x: cx + 670, y: cy - 52, w: 110, h: 104, style: 'server_rack', label: 'CDN-E' },
+    { x: cx - 70, y: 190, w: 140, h: 80, style: 'server_rack', label: 'PROD-N' },
+    { x: cx - 70, y: WORLD_HEIGHT - 270, w: 140, h: 80, style: 'server_rack', label: 'PROD-S' },
+  ];
+}
 
 export class ArenaEngine {
   private canvas: HTMLCanvasElement;
@@ -207,6 +307,23 @@ export class ArenaEngine {
   private hitStopTimer = 0;
   private beams: BeamEffect[] = [];
   private rings: PulseRing[] = [];
+  private puddles: EspressoPuddle[] = [];
+  private obstacles: ArenaObstacle[] = [];
+
+  // Unique v1.1 Mechanics: Live Diner Order Bell & Caffeine Rush Streak
+  private bell: OrderBellStation = {
+    active: false,
+    x: WORLD_WIDTH / 2,
+    y: WORLD_HEIGHT / 2,
+    radius: 96,
+    progress: 0,
+    pulsePhase: 0,
+  };
+  private bellRespawnTimer = 4.0;
+  private ordersServed = 0;
+  private rushStreak = 0;
+  private rushTimer = 0;
+  private readonly rushDurationMax = 14.0;
 
   // Hotfix QTE
   private qte: QteState = {
@@ -274,6 +391,8 @@ export class ArenaEngine {
       damage: 10,
       life: 1,
       pierce: 0,
+      overclocked: false,
+      ricochetLeft: 0,
       color: '#F5B73B',
     }));
 
@@ -317,6 +436,7 @@ export class ArenaEngine {
     const brew = getBrewById(this.run.selectedBrewId);
 
     this.durationSec = order.durationSec;
+    this.obstacles = buildDayObstacles(this.run.day);
     this.weaponDamageMult = 1 + this.run.upgradeLevels.espresso_machine * 0.18;
     this.maxHp = 100 + this.run.upgradeLevels.counter_shield * 20 + brew.buff.maxHpBonus;
     this.hp = this.maxHp;
@@ -421,6 +541,19 @@ export class ArenaEngine {
     this.invulnTimer = Math.max(this.invulnTimer, 0.25);
     soundEngine.playDash();
     this.spawnBurst(this.px, this.py, '#2EC4B6', 10);
+
+    // Spill a Boiling Espresso Puddle at dash origin (shoots through it to Overclock bullets!)
+    this.puddles.push({
+      x: this.px,
+      y: this.py,
+      radius: 68,
+      life: 5.5,
+      maxLife: 5.5,
+      burnTick: 0.2,
+    });
+    if (this.puddles.length > 4) {
+      this.puddles.shift();
+    }
   }
 
   public triggerHotfixQte(): void {
@@ -468,7 +601,8 @@ export class ArenaEngine {
 
     if (success) {
       this.hotfixesLanded += 1;
-      this.score += 250;
+      this.boostRushStreak();
+      this.score += Math.round(250 * (1 + this.rushStreak * 0.15));
       this.tipsEarned += Math.round(8 * this.tipBonusMult);
       this.invulnTimer = Math.max(this.invulnTimer, 0.8);
       this.hitStopTimer = 0.08;
@@ -634,13 +768,19 @@ export class ArenaEngine {
       this.py += dy * this.baseSpeed * simDt;
     }
 
-    // Clamp player inside diner arena bounds
+    // Clamp player inside diner arena bounds and resolve obstacle collisions
     const pad = 28;
     this.px = Math.max(pad, Math.min(WORLD_WIDTH - pad, this.px));
     this.py = Math.max(pad, Math.min(WORLD_HEIGHT - pad, this.py));
+    const resolvedPlayer = this.resolveObstacles(this.px, this.py, 17);
+    this.px = resolvedPlayer.x;
+    this.py = resolvedPlayer.y;
 
     // Spawning
     this.updateSpawning(simDt);
+
+    // Unique v1.1 Systems: Espresso Puddles, Diner Order Bell & Caffeine Rush
+    this.updatePuddlesAndBell(simDt);
 
     // Weapons
     this.updateWeapons(simDt);
@@ -692,11 +832,22 @@ export class ArenaEngine {
     const e = this.enemies.acquire();
     if (!e) return;
 
-    // Spawn just outside visible viewport around player
-    const angle = Math.random() * Math.PI * 2;
-    const dist = Math.max(this.viewW, this.viewH) * 0.55 + 60;
-    const x = Math.max(30, Math.min(WORLD_WIDTH - 30, this.px + Math.cos(angle) * dist));
-    const y = Math.max(30, Math.min(WORLD_HEIGHT - 30, this.py + Math.sin(angle) * dist));
+    // Spawn just outside visible viewport around player, avoiding obstacles
+    let x = 80;
+    let y = 80;
+    const dist = Math.max(this.viewW, this.viewH) * 0.55 + 80;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const cx = Math.max(40, Math.min(WORLD_WIDTH - 40, this.px + Math.cos(angle) * dist));
+      const cy = Math.max(40, Math.min(WORLD_HEIGHT - 40, this.py + Math.sin(angle) * dist));
+      if (!this.isPointBlocked(cx, cy, 32)) {
+        x = cx;
+        y = cy;
+        break;
+      }
+      x = cx;
+      y = cy;
+    }
 
     const roll = Math.random();
     let kind: EnemyKind = 'glitch_beetle';
@@ -777,7 +928,8 @@ export class ArenaEngine {
   }
 
   private updateWeapons(dt: number): void {
-    const totalFireRate = this.fireRateMult * (1 + this.cardRanks.rapid_pour * 0.2);
+    const rushFireBonus = 1 + this.rushStreak * 0.1;
+    const totalFireRate = this.fireRateMult * (1 + this.cardRanks.rapid_pour * 0.2) * rushFireBonus;
 
     // 1. Bean Blaster (Auto-aim nearest bug)
     this.blasterTimer -= dt;
@@ -806,7 +958,9 @@ export class ArenaEngine {
           proj.damage = dmg;
           proj.life = 1.1;
           proj.pierce = this.cardRanks.bean_blaster_power >= 3 ? 1 : 0;
-          proj.color = '#F5B73B';
+          proj.overclocked = false;
+          proj.ricochetLeft = this.rushStreak >= 3 ? 1 : 0;
+          proj.color = this.rushStreak >= 3 ? '#2EC4B6' : '#F5B73B';
         }
         soundEngine.playShoot();
       } else {
@@ -911,11 +1065,71 @@ export class ArenaEngine {
         continue;
       }
 
+      // Signature Synergy: Shots passing over a Boiling Espresso Puddle Overclock!
+      if (!p.overclocked && this.puddles.length > 0) {
+        for (const pud of this.puddles) {
+          if (Math.hypot(p.x - pud.x, p.y - pud.y) <= pud.radius) {
+            p.overclocked = true;
+            p.damage = Math.round(p.damage * 1.5);
+            p.vx *= 1.35;
+            p.vy *= 1.35;
+            p.pierce += 1;
+            p.radius += 2;
+            p.color = '#FFE066';
+            this.spawnBurst(p.x, p.y, '#F5B73B', 4);
+            break;
+          }
+        }
+      }
+
+      // Obstacle collision for projectiles (Overclocked/Ricochet shots bounce off walls!)
+      let hitWall = false;
+      for (const obs of this.obstacles) {
+        const nearestX = Math.max(obs.x, Math.min(p.x, obs.x + obs.w));
+        const nearestY = Math.max(obs.y, Math.min(p.y, obs.y + obs.h));
+        const dx = p.x - nearestX;
+        const dy = p.y - nearestY;
+        if (dx * dx + dy * dy < p.radius * p.radius) {
+          if (p.overclocked || p.ricochetLeft > 0) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+              p.vx = -p.vx;
+            } else {
+              p.vy = -p.vy;
+            }
+            p.x += Math.sign(dx || p.vx) * (p.radius + 2);
+            p.y += Math.sign(dy || p.vy) * (p.radius + 2);
+            if (p.ricochetLeft > 0) p.ricochetLeft -= 1;
+            else p.overclocked = false;
+            this.spawnBurst(nearestX, nearestY, '#FFE066', 4);
+          } else {
+            this.spawnBurst(nearestX, nearestY, '#F5B73B', 3);
+            p.active = false;
+            hitWall = true;
+          }
+          break;
+        }
+      }
+      if (hitWall) continue;
+
       for (const e of this.enemies.items) {
         if (!e.active) continue;
         const dist = Math.hypot(e.x - p.x, e.y - p.y);
         if (dist < e.radius + p.radius) {
-          this.damageEnemy(e, p.damage, p.color);
+          this.damageEnemy(e, p.damage, p.overclocked ? '#FFE066' : p.color);
+          if (p.ricochetLeft > 0) {
+            const nextTarget = this.findNearestEnemyExcluding(e, p.x, p.y, 260);
+            if (nextTarget) {
+              p.ricochetLeft -= 1;
+              const spd = Math.hypot(p.vx, p.vy);
+              const ang = Math.atan2(nextTarget.y - p.y, nextTarget.x - p.x);
+              p.vx = Math.cos(ang) * spd;
+              p.vy = Math.sin(ang) * spd;
+              p.x += Math.cos(ang) * (e.radius + 4);
+              p.y += Math.sin(ang) * (e.radius + 4);
+              this.spawnBurst(p.x, p.y, '#2EC4B6', 4);
+              break;
+            }
+          }
           if (p.pierce > 0) {
             p.pierce -= 1;
           } else {
@@ -940,8 +1154,15 @@ export class ArenaEngine {
         const dx = this.px - e.x;
         const dy = this.py - e.y;
         const dist = Math.max(1, Math.hypot(dx, dy));
-        let vx = (dx / dist) * e.speed;
-        let vy = (dy / dist) * e.speed;
+        let slowMult = 1;
+        for (const pud of this.puddles) {
+          if (Math.hypot(e.x - pud.x, e.y - pud.y) <= pud.radius) {
+            slowMult = 0.6;
+            break;
+          }
+        }
+        let vx = (dx / dist) * e.speed * slowMult;
+        let vy = (dy / dist) * e.speed * slowMult;
 
         if (e.kind === 'lag_drone') {
           // Playful sinusoidal weave
@@ -955,6 +1176,11 @@ export class ArenaEngine {
         e.x += vx * dt;
         e.y += vy * dt;
       }
+
+      // Smoothly slide enemies around diner obstacles
+      const resE = this.resolveObstacles(e.x, e.y, e.radius);
+      e.x = Math.max(24, Math.min(WORLD_WIDTH - 24, resE.x));
+      e.y = Math.max(24, Math.min(WORLD_HEIGHT - 24, resE.y));
 
       // Check collision with player
       const distPlayer = Math.hypot(e.x - this.px, e.y - this.py);
@@ -1025,11 +1251,25 @@ export class ArenaEngine {
     if (e.hp <= 0) {
       e.active = false;
       this.bugsSquashed += 1;
-      this.score += e.kind === 'friday_boss' ? 1200 : e.xpValue * 5;
+      const streakMult = 1 + this.rushStreak * 0.15;
+      this.score += Math.round((e.kind === 'friday_boss' ? 1200 : e.xpValue * 5) * streakMult);
       this.hotfixCharge = Math.min(
         100,
         this.hotfixCharge + (e.kind === 'spaghetti_brute' ? 14 : 6.5) * this.hotfixChargeMult,
       );
+
+      // Squashing bugs inside or near the active Diner Order Bell surges its brew progress!
+      if (
+        this.bell.active &&
+        (Math.hypot(e.x - this.bell.x, e.y - this.bell.y) <= this.bell.radius + 55 ||
+          Math.hypot(this.px - this.bell.x, this.py - this.bell.y) <= this.bell.radius)
+      ) {
+        this.bell.progress = Math.min(100, this.bell.progress + 22);
+        this.spawnBurst(this.bell.x, this.bell.y, '#F5B73B', 6);
+        if (this.bell.progress >= 100) {
+          this.completeOrderBell();
+        }
+      }
 
       soundEngine.playKill();
       this.spawnBurst(e.x, e.y, e.kind === 'leak_slime' ? '#2EC4B6' : '#F25F5C', 8);
@@ -1166,12 +1406,203 @@ export class ArenaEngine {
     });
   }
 
+  private updatePuddlesAndBell(dt: number): void {
+    // 1. Caffeine Rush Streak decay
+    if (this.rushStreak > 0) {
+      this.rushTimer -= dt;
+      if (this.rushTimer <= 0) {
+        this.rushStreak = Math.max(0, this.rushStreak - 1);
+        this.rushTimer = this.rushStreak > 0 ? this.rushDurationMax * 0.65 : 0;
+      }
+    }
+
+    // 2. Boiling Espresso Puddles (burn bugs walking through them)
+    for (let i = this.puddles.length - 1; i >= 0; i--) {
+      const pud = this.puddles[i];
+      pud.life -= dt;
+      if (pud.life <= 0) {
+        this.puddles.splice(i, 1);
+        continue;
+      }
+      pud.burnTick -= dt;
+      if (pud.burnTick <= 0) {
+        pud.burnTick = 0.45;
+        const burnDmg = Math.max(4, Math.round(7 * this.weaponDamageMult));
+        for (const e of this.enemies.items) {
+          if (!e.active) continue;
+          if (Math.hypot(e.x - pud.x, e.y - pud.y) <= pud.radius + e.radius * 0.5) {
+            this.damageEnemy(e, burnDmg, '#F5B73B');
+          }
+        }
+      }
+    }
+
+    // 3. Live Diner Order Bell Station
+    if (!this.bell.active) {
+      this.bellRespawnTimer -= dt;
+      if (this.bellRespawnTimer <= 0) {
+        let bx = WORLD_WIDTH / 2;
+        let by = WORLD_HEIGHT / 2;
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = 260 + Math.random() * 280;
+          const cx = Math.max(180, Math.min(WORLD_WIDTH - 180, this.px + Math.cos(ang) * dist));
+          const cy = Math.max(180, Math.min(WORLD_HEIGHT - 180, this.py + Math.sin(ang) * dist));
+          if (!this.isPointBlocked(cx, cy, this.bell.radius * 0.72)) {
+            bx = cx;
+            by = cy;
+            break;
+          }
+        }
+        this.bell.x = bx;
+        this.bell.y = by;
+        this.bell.progress = 0;
+        this.bell.pulsePhase = 0;
+        this.bell.active = true;
+        soundEngine.playClick();
+      }
+    } else {
+      this.bell.pulsePhase += dt * 4;
+      const playerInside = Math.hypot(this.px - this.bell.x, this.py - this.bell.y) <= this.bell.radius;
+      if (playerInside) {
+        this.bell.progress = Math.min(100, this.bell.progress + 18 * dt);
+        if (this.bell.progress >= 100) {
+          this.completeOrderBell();
+        }
+      }
+    }
+  }
+
+  private boostRushStreak(): void {
+    this.rushStreak = Math.min(5, this.rushStreak + 1);
+    this.rushTimer = this.rushDurationMax;
+  }
+
+  private completeOrderBell(): void {
+    const bx = this.bell.x;
+    const by = this.bell.y;
+    this.bell.active = false;
+    this.bell.progress = 0;
+    this.bellRespawnTimer = 4.8;
+    this.ordersServed += 1;
+    this.boostRushStreak();
+
+    const bonusTips = Math.round(14 * this.tipBonusMult);
+    const bonusScore = Math.round(220 * (1 + this.rushStreak * 0.15));
+    this.tipsEarned += bonusTips;
+    this.score += bonusScore;
+    this.hp = Math.min(this.maxHp, this.hp + 12);
+    this.hotfixCharge = Math.min(100, this.hotfixCharge + 24 * this.hotfixChargeMult);
+
+    this.addShake(0.2, 6);
+    soundEngine.playBrew();
+    this.spawnBurst(bx, by, '#F5B73B', 20);
+    this.spawnFloatingText(
+      bx,
+      by - 28,
+      this.rushStreak >= 3
+        ? `ORDER SERVED! +${bonusTips}T • RICOCHET x${this.rushStreak}`
+        : `ORDER SERVED! +${bonusTips}T • RUSH x${this.rushStreak}`,
+      '#F5B73B',
+    );
+
+    this.rings.push({
+      x: bx,
+      y: by,
+      radius: 16,
+      maxRadius: 230,
+      color: '#F5B73B',
+      life: 0.35,
+      maxLife: 0.35,
+    });
+
+    // Knockback & steam-blast nearby bugs
+    const blastDmg = Math.round(28 * this.weaponDamageMult);
+    for (const e of this.enemies.items) {
+      if (!e.active) continue;
+      const dist = Math.hypot(e.x - bx, e.y - by);
+      if (dist <= 230) {
+        this.damageEnemy(e, blastDmg, '#F5B73B');
+        if (e.active && e.kind !== 'friday_boss' && dist > 1) {
+          e.x += ((e.x - bx) / dist) * 58;
+          e.y += ((e.y - by) / dist) * 58;
+        }
+      }
+    }
+    this.emitHud();
+  }
+
+  private isPointBlocked(x: number, y: number, margin: number): boolean {
+    for (const obs of this.obstacles) {
+      if (
+        x + margin > obs.x &&
+        x - margin < obs.x + obs.w &&
+        y + margin > obs.y &&
+        y - margin < obs.y + obs.h
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private resolveObstacles(x: number, y: number, radius: number): { x: number; y: number } {
+    let rx = x;
+    let ry = y;
+    for (const obs of this.obstacles) {
+      const nearestX = Math.max(obs.x, Math.min(rx, obs.x + obs.w));
+      const nearestY = Math.max(obs.y, Math.min(ry, obs.y + obs.h));
+      const dx = rx - nearestX;
+      const dy = ry - nearestY;
+      const distSq = dx * dx + dy * dy;
+      if (distSq < radius * radius) {
+        if (distSq > 0.0001) {
+          const dist = Math.sqrt(distSq);
+          const overlap = radius - dist;
+          rx += (dx / dist) * overlap;
+          ry += (dy / dist) * overlap;
+        } else {
+          // Circle center is inside AABB — push out along shallowest axis
+          const leftPen = rx - obs.x;
+          const rightPen = obs.x + obs.w - rx;
+          const topPen = ry - obs.y;
+          const bottomPen = obs.y + obs.h - ry;
+          const minPen = Math.min(leftPen, rightPen, topPen, bottomPen);
+          if (minPen === leftPen) rx = obs.x - radius;
+          else if (minPen === rightPen) rx = obs.x + obs.w + radius;
+          else if (minPen === topPen) ry = obs.y - radius;
+          else ry = obs.y + obs.h + radius;
+        }
+      }
+    }
+    return { x: rx, y: ry };
+  }
+
   private findNearestEnemy(maxDist: number): Enemy | null {
     let best: Enemy | null = null;
     let bestDist = maxDist;
     for (const e of this.enemies.items) {
       if (!e.active) continue;
       const d = Math.hypot(e.x - this.px, e.y - this.py);
+      if (d < bestDist) {
+        bestDist = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  private findNearestEnemyExcluding(
+    exclude: Enemy,
+    fromX: number,
+    fromY: number,
+    maxDist: number,
+  ): Enemy | null {
+    let best: Enemy | null = null;
+    let bestDist = maxDist;
+    for (const e of this.enemies.items) {
+      if (!e.active || e === exclude) continue;
+      const d = Math.hypot(e.x - fromX, e.y - fromY);
       if (d < bestDist) {
         bestDist = d;
         best = e;
@@ -1269,6 +1700,12 @@ export class ArenaEngine {
       bossHp: this.bossRef && this.bossRef.active ? Math.ceil(this.bossRef.hp) : 0,
       bossMaxHp: this.bossRef ? this.bossRef.maxHp : 0,
       bossActive: Boolean(this.bossRef && this.bossRef.active),
+      rushStreak: this.rushStreak,
+      rushTimerRatio:
+        this.rushStreak > 0 ? Math.max(0, Math.min(1, this.rushTimer / this.rushDurationMax)) : 0,
+      ordersServed: this.ordersServed,
+      bellActive: this.bell.active,
+      bellProgress: Math.floor(this.bell.progress),
       qte: { ...this.qte, sequence: [...this.qte.sequence] },
     });
   }
@@ -1314,6 +1751,78 @@ export class ArenaEngine {
     ctx.strokeStyle = '#F5B73B';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, WORLD_WIDTH - 16, WORLD_HEIGHT - 16);
+
+    // Per-Day Themed Diner Obstacles
+    for (const obs of this.obstacles) {
+      this.drawObstacle(ctx, obs);
+    }
+
+    // Boiling Espresso Puddles (Dash spill zones that Overclock shots!)
+    for (const pud of this.puddles) {
+      const alpha = Math.min(1, pud.life / 1.2);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.34;
+      ctx.fillStyle = '#F5B73B';
+      ctx.beginPath();
+      ctx.arc(pud.x, pud.y, pud.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.strokeStyle = '#FFE066';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Live Diner Order Bell Spotlight Station
+    if (this.bell.active) {
+      const b = this.bell;
+      const pulse = Math.sin(b.pulsePhase) * 4;
+      ctx.save();
+      ctx.fillStyle = 'rgba(245, 183, 59, 0.12)';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius + pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#F5B73B';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 7]);
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Progress arc around the bell
+      if (b.progress > 0) {
+        ctx.strokeStyle = '#2EC4B6';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(
+          b.x,
+          b.y,
+          b.radius - 7,
+          -Math.PI / 2,
+          -Math.PI / 2 + (Math.PI * 2 * b.progress) / 100,
+        );
+        ctx.stroke();
+      }
+
+      // Center Diner Bell emblem
+      ctx.fillStyle = '#162033';
+      ctx.strokeStyle = '#F5B73B';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#F5B73B';
+      ctx.font = '800 11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${Math.floor(b.progress)}%`, b.x, b.y + 0.5);
+      ctx.restore();
+    }
 
     // Expanding Shockwave Rings
     for (const r of this.rings) {
@@ -1427,6 +1936,156 @@ export class ArenaEngine {
       ctx.fillText(txt.text, txt.x, txt.y);
     }
     ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    // Off-screen directional arrow pointing to the active Diner Order Bell
+    if (this.bell.active) {
+      const sx = this.bell.x - camX;
+      const sy = this.bell.y - camY;
+      const pad = 42;
+      if (sx < pad || sx > this.viewW - pad || sy < pad || sy > this.viewH - pad) {
+        const ang = Math.atan2(sy - this.viewH / 2, sx - this.viewW / 2);
+        const ix = Math.max(pad, Math.min(this.viewW - pad, sx));
+        const iy = Math.max(pad + 50, Math.min(this.viewH - pad, sy));
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#F5B73B';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(14, 0);
+        ctx.lineTo(-10, -9);
+        ctx.lineTo(-6, 0);
+        ctx.lineTo(-10, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Compact Retro Mini-Map (helps navigate the larger 2400x1650 floor & obstacles)
+    this.drawMiniMap(ctx);
+  }
+
+  private drawObstacle(ctx: CanvasRenderingContext2D, obs: ArenaObstacle): void {
+    ctx.save();
+    // Ground drop shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillRect(obs.x + 6, obs.y + 8, obs.w, obs.h);
+
+    const fillColor =
+      obs.style === 'server_rack'
+        ? '#141E33'
+        : obs.style === 'booth'
+          ? '#261C2C'
+          : obs.style === 'pillar'
+            ? '#1E293B'
+            : obs.style === 'divider'
+              ? '#1B283C'
+              : '#1E293B';
+
+    const borderColor =
+      obs.style === 'server_rack'
+        ? '#F25F5C'
+        : obs.style === 'booth'
+          ? '#F5B73B'
+          : obs.style === 'pillar'
+            ? '#2EC4B6'
+            : obs.style === 'divider'
+              ? '#94A3B8'
+              : '#F5B73B';
+
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 3;
+    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+
+    // Style-specific arcade diner details
+    if (obs.style === 'server_rack') {
+      const blink = Math.floor(this.elapsedSec * 4) % 2 === 0;
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = (i + (blink ? 1 : 0)) % 2 === 0 ? '#2EC4B6' : '#F25F5C';
+        ctx.fillRect(obs.x + 12 + i * 16, obs.y + 12, 8, 5);
+      }
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(obs.x + 10, obs.y + obs.h - 16);
+      ctx.lineTo(obs.x + obs.w - 10, obs.y + obs.h - 16);
+      ctx.stroke();
+    } else if (obs.style === 'booth') {
+      // Twin diner cushion strips
+      ctx.fillStyle = 'rgba(245, 183, 59, 0.16)';
+      ctx.fillRect(obs.x + 8, obs.y + 8, obs.w - 16, 14);
+      ctx.fillRect(obs.x + 8, obs.y + obs.h - 22, obs.w - 16, 14);
+    } else if (obs.style === 'pillar') {
+      ctx.strokeStyle = '#2EC4B6';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(obs.x + 14, obs.y + 14, obs.w - 28, obs.h - 28);
+    } else if (obs.style === 'counter') {
+      ctx.fillStyle = 'rgba(248, 244, 230, 0.08)';
+      ctx.fillRect(obs.x + 6, obs.y + 6, obs.w - 12, obs.h * 0.35);
+    }
+
+    if (obs.label) {
+      ctx.fillStyle = borderColor;
+      ctx.font = '800 11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(obs.label, obs.x + obs.w / 2, obs.y + obs.h / 2 + 2);
+    }
+    ctx.restore();
+  }
+
+  private drawMiniMap(ctx: CanvasRenderingContext2D): void {
+    // Only show on screens wide enough so it never crowds mobile virtual joystick
+    if (this.viewW < 640) return;
+
+    const mapW = 144;
+    const mapH = Math.round((WORLD_HEIGHT / WORLD_WIDTH) * mapW);
+    const mx = 16;
+    const my = this.viewH - mapH - 16;
+    const sx = mapW / WORLD_WIDTH;
+    const sy = mapH / WORLD_HEIGHT;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.fillRect(mx, my, mapW, mapH);
+    ctx.strokeRect(mx, my, mapW, mapH);
+
+    // Obstacles
+    ctx.fillStyle = '#475569';
+    for (const obs of this.obstacles) {
+      ctx.fillRect(mx + obs.x * sx, my + obs.y * sy, Math.max(2, obs.w * sx), Math.max(2, obs.h * sy));
+    }
+
+    // Active Order Bell
+    if (this.bell.active) {
+      ctx.fillStyle = '#F5B73B';
+      ctx.beginPath();
+      ctx.arc(mx + this.bell.x * sx, my + this.bell.y * sy, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Boss
+    if (this.bossRef && this.bossRef.active) {
+      ctx.fillStyle = '#F25F5C';
+      ctx.beginPath();
+      ctx.arc(mx + this.bossRef.x * sx, my + this.bossRef.y * sy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Player
+    ctx.fillStyle = '#2EC4B6';
+    ctx.beginPath();
+    ctx.arc(mx + this.px * sx, my + this.py * sy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }

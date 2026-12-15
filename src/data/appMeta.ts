@@ -1,4 +1,6 @@
+declare const __APP_VERSION__: string;
+
 export const APP_META = {
   title: 'Hotfix Café',
-  version: '1.0.0',
+  version: __APP_VERSION__,
 } as const;

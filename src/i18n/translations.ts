@@ -22,8 +22,8 @@ export const TRANSLATIONS = {
     howToPlayTitle: 'How to Play',
     howToPlayStep1Title: '1. Prep at the Diner Counter',
     howToPlayStep1Desc: 'Pick a House Brew for your shift buff and spend Tips on permanent diner gear.',
-    howToPlayStep2Title: '2. Survive the Bug Rush',
-    howToPlayStep2Desc: 'Your coffee weapons fire automatically. Dodge critters, grab glowing XP gems, and press Space to Dash.',
+    howToPlayStep2Title: '2. Shoot Through Espresso Puddles & Ring Bells',
+    howToPlayStep2Desc: 'Your coffee weapons fire automatically. Press Space to Dash and spill a Boiling Espresso Puddle — bullets fired over puddles Overclock (+50% dmg & pierce)! Fight inside glowing Order Bells to serve cups and unlock Ricochet Rush!',
     howToPlayStep3Title: '3. Trigger the Hotfix Combo',
     howToPlayStep3Desc: 'Fill the Hotfix Meter, hit E (or tap HOTFIX), and nail the 3-key arcade combo for a screen-clearing shockwave!',
     close: 'Close',
@@ -91,6 +91,9 @@ export const TRANSLATIONS = {
     pausedTitle: 'Shift Paused',
     pausedSubtitle: 'Take a breather. Your coffee is still warm.',
     bossBarLabel: 'FRIDAY RELEASE BOSS',
+    rushStreakLabel: 'RUSH x{streak}',
+    ricochetRushLabel: 'RICOCHET x{streak}',
+    orderBellHud: 'ORDER BELL {pct}%',
     fpsLabel: '{fps} FPS',
 
     // Hotfix QTE
@@ -132,7 +135,7 @@ export const TRANSLATIONS = {
     statScore: 'Shift Score',
     nextDayCta: 'Back to Diner (Day {day})',
     retryDayCta: 'Retry Day {day}',
-    playAgainCta: 'Start Fresh Week',
+    playAgainCta: 'Back to Diner (Day 5)',
 
     // Settings Modal
     settingsTitle: 'Game Settings',
@@ -235,8 +238,8 @@ export const TRANSLATIONS = {
     howToPlayTitle: 'Cara Main',
     howToPlayStep1Title: '1. Racik Kopi di Meja Kedai',
     howToPlayStep1Desc: 'Pilih kopi favorit untuk buff shift-mu, lalu pakai Tip untuk upgrade peralatan kedai.',
-    howToPlayStep2Title: '2. Tahan Serbuan Bug',
-    howToPlayStep2Desc: 'Senjata kopimu nembak otomatis. Fokus menghindar, ambil permata XP, dan tekan Spasi buat Dash.',
+    howToPlayStep2Title: '2. Tembak Lewat Genangan Espresso & Layani Bel',
+    howToPlayStep2Desc: 'Senjata kopimu nembak otomatis. Tekan Spasi untuk Dash & tumpahkan Genangan Espresso — peluru yang melintasinya langsung Overclock (+50% damage & tembus)! Bertarung di dalam lingkaran Bel Pesanan untuk memicu Ricochet Rush!',
     howToPlayStep3Title: '3. Keluarkan Kombo Hotfix',
     howToPlayStep3Desc: 'Kalau meteran Hotfix penuh, tekan E (atau tap HOTFIX) lalu tekan 3 tombol kombo buat nyapu bersih arena!',
     close: 'Tutup',
@@ -304,6 +307,9 @@ export const TRANSLATIONS = {
     pausedTitle: 'Game Dijeda',
     pausedSubtitle: 'Santai dulu sebentar, kopimu masih hangat kok.',
     bossBarLabel: 'BOSS RILIS JUMAT',
+    rushStreakLabel: 'RUSH x{streak}',
+    ricochetRushLabel: 'RICOCHET x{streak}',
+    orderBellHud: 'BEL PESANAN {pct}%',
     fpsLabel: '{fps} FPS',
 
     // Hotfix QTE
@@ -345,7 +351,7 @@ export const TRANSLATIONS = {
     statScore: 'Skor Shift',
     nextDayCta: 'Balik ke Kedai (Hari {day})',
     retryDayCta: 'Coba Lagi Hari {day}',
-    playAgainCta: 'Main Minggu Baru',
+    playAgainCta: 'Balik ke Kedai (Hari 5)',
 
     // Settings Modal
     settingsTitle: 'Pengaturan',

@@ -206,7 +206,15 @@ export function App() {
       persistRunIfSignedIn(nextDayRun);
       setPhase('DAY_SUMMARY');
     } else if (result.isFinalVictory) {
-      persistRunIfSignedIn(null);
+      const victoryRun: RunSaveState = {
+        ...activeRun,
+        day: Math.min(5, activeRun.day),
+        tips: activeRun.tips + totalTipsGained,
+        totalScore: newTotalScore,
+        selectedBrewId: 'double_espresso',
+      };
+      setActiveRun(victoryRun);
+      persistRunIfSignedIn(victoryRun);
       setPhase('VICTORY');
     } else {
       const retryRun: RunSaveState = {
@@ -282,17 +290,7 @@ export function App() {
       {(phase === 'DAY_SUMMARY' || phase === 'VICTORY' || phase === 'GAME_OVER') && lastResult && (
         <SummaryModal
           result={lastResult}
-          onContinue={() => {
-            if (phase === 'VICTORY') {
-              if (user) {
-                handleStartNewShift();
-              } else {
-                handlePlayAsGuest();
-              }
-            } else {
-              setPhase('COZY_CAFE');
-            }
-          }}
+          onContinue={() => setPhase('COZY_CAFE')}
           onRetry={() => setPhase('COZY_CAFE')}
           onMainMenu={() => setPhase('TITLE')}
         />
