@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  /* Retro Arcade Diner Palette (WCAG AA Verified) */
+  --color-diner-bg: #0f172a;
+  --color-diner-panel: #162033;
+  --color-diner-elevated: #1e293b;
+  --color-diner-border: #334155;
+  --color-diner-cream: #f8f4e6;
+  --color-diner-muted: #cbd5e1;
+  --color-diner-amber: #f5b73b;
+  --color-diner-amber-dark: #d99b1e;
+  --color-diner-teal: #2ec4b6;
+  --color-diner-coral: #f25f5c;
+
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-diner-bg);
+  color: var(--color-diner-cream);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Tactile arcade focus indicator (R-32) */
+:focus-visible {
+  outline: 2px solid var(--color-diner-amber);
+  outline-offset: 2px;
+}
+
+/* Tactile arcade button feel */
+.btn-arcade {
+  transition: transform 90ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn-arcade:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-arcade:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-diner-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-diner-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
