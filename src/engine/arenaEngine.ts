@@ -291,6 +291,7 @@ export class ArenaEngine {
   private pickupRange = 95;
   private xpGainMult = 1;
   private hotfixChargeMult = 1;
+  private hotfixLockTimer = 0; // seconds after a Hotfix where the meter can't refill
 
   // Weapon timers
   private blasterTimer = 0;
@@ -450,7 +451,7 @@ export class ArenaEngine {
     this.dashCooldownMax = 2.0 * brew.buff.dashCooldownMult;
     this.hpRegenPerSec = brew.buff.hpRegenPerSec;
     this.xpGainMult = brew.buff.xpGainMult;
-    this.hotfixChargeMult = brew.buff.hotfixChargeMult;
+    this.hotfixChargeMult = brew.buff.hotfixChargeMult * order.hotfixChargeRate;
   }
 
   public updateOptions(options: ArenaRuntimeOptions): void {
@@ -599,7 +600,8 @@ export class ArenaEngine {
 
   private completeHotfixQte(success: boolean): void {
     this.qte.active = false;
-    this.hotfixCharge = success ? 0 : 35;
+    this.hotfixCharge = success ? 0 : 15;
+    this.hotfixLockTimer = success ? 6 : 3;
 
     if (success) {
       this.hotfixesLanded += 1;
@@ -746,6 +748,7 @@ export class ArenaEngine {
     // Timers
     if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - simDt);
     if (this.dashCooldown > 0) this.dashCooldown = Math.max(0, this.dashCooldown - simDt);
+    if (this.hotfixLockTimer > 0) this.hotfixLockTimer = Math.max(0, this.hotfixLockTimer - simDt);
     if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
 
     // Passive HP regen from Caramel Latte
@@ -1255,10 +1258,7 @@ export class ArenaEngine {
       this.bugsSquashed += 1;
       const streakMult = 1 + this.rushStreak * 0.15;
       this.score += Math.round((e.kind === 'friday_boss' ? 1200 : e.xpValue * 5) * streakMult);
-      this.hotfixCharge = Math.min(
-        100,
-        this.hotfixCharge + (e.kind === 'spaghetti_brute' ? 14 : 6.5) * this.hotfixChargeMult,
-      );
+      this.addHotfixCharge(e.kind === 'spaghetti_brute' ? 14 : 6.5);
 
       // Squashing bugs inside or near the active Diner Order Bell surges its brew progress!
       if (
@@ -1475,6 +1475,11 @@ export class ArenaEngine {
     }
   }
 
+  private addHotfixCharge(base: number): void {
+    if (this.hotfixLockTimer > 0 || this.qte.active) return;
+    this.hotfixCharge = Math.min(100, this.hotfixCharge + base * this.hotfixChargeMult);
+  }
+
   private boostRushStreak(): void {
     this.rushStreak = Math.min(5, this.rushStreak + 1);
     this.rushTimer = this.rushDurationMax;
@@ -1494,7 +1499,7 @@ export class ArenaEngine {
     this.tipsEarned += bonusTips;
     this.score += bonusScore;
     this.hp = Math.min(this.maxHp, this.hp + 12);
-    this.hotfixCharge = Math.min(100, this.hotfixCharge + 24 * this.hotfixChargeMult);
+    this.addHotfixCharge(24);
 
     this.addShake(0.2, 6);
     soundEngine.playBrew();

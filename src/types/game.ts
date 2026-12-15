@@ -81,6 +81,7 @@ export interface DayOrder {
   rewardTips: number;
   spawnRateMult: number;
   enemyHpMult: number;
+  hotfixChargeRate: number; // per-day multiplier for Hotfix Meter gain (lower = slower)
   isBossDay: boolean;
 }
 

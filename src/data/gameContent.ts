@@ -93,6 +93,7 @@ export const DAY_ORDERS: DayOrder[] = [
     rewardTips: 35,
     spawnRateMult: 1.0,
     enemyHpMult: 1.0,
+    hotfixChargeRate: 0.38,
     isBossDay: false,
   },
   {
@@ -102,6 +103,7 @@ export const DAY_ORDERS: DayOrder[] = [
     rewardTips: 50,
     spawnRateMult: 1.22,
     enemyHpMult: 1.25,
+    hotfixChargeRate: 0.32,
     isBossDay: false,
   },
   {
@@ -111,6 +113,7 @@ export const DAY_ORDERS: DayOrder[] = [
     rewardTips: 65,
     spawnRateMult: 1.42,
     enemyHpMult: 1.5,
+    hotfixChargeRate: 0.27,
     isBossDay: false,
   },
   {
@@ -120,6 +123,7 @@ export const DAY_ORDERS: DayOrder[] = [
     rewardTips: 85,
     spawnRateMult: 1.65,
     enemyHpMult: 1.8,
+    hotfixChargeRate: 0.23,
     isBossDay: false,
   },
   {
@@ -129,6 +133,7 @@ export const DAY_ORDERS: DayOrder[] = [
     rewardTips: 150,
     spawnRateMult: 1.55,
     enemyHpMult: 2.0,
+    hotfixChargeRate: 0.2,
     isBossDay: true,
   },
 ];
