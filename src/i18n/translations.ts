@@ -17,6 +17,7 @@ export const TRANSLATIONS = {
     howToPlay: 'How to Play',
     settings: 'Settings',
     controlsHint: 'Move: WASD / Arrows | Dash: Space | Hotfix Ultimate: E',
+    controlsHintMobile: 'Move: Joystick | Dash: Tap DASH | Hotfix: Tap HOTFIX',
 
     // How to Play Modal
     howToPlayTitle: 'How to Play',
@@ -24,8 +25,10 @@ export const TRANSLATIONS = {
     howToPlayStep1Desc: 'Pick a House Brew for your shift buff and spend Tips on permanent diner gear.',
     howToPlayStep2Title: '2. Shoot Through Espresso Puddles & Ring Bells',
     howToPlayStep2Desc: 'Your coffee weapons fire automatically. Press Space to Dash and spill a Boiling Espresso Puddle — bullets fired over puddles Overclock (+50% dmg & pierce)! Fight inside glowing Order Bells to serve cups and unlock Ricochet Rush!',
+    howToPlayStep2DescMobile: 'Your coffee weapons fire automatically. Steer with the left Joystick and tap DASH to spill a Boiling Espresso Puddle — bullets fired over puddles Overclock (+50% dmg & pierce)! Fight inside glowing Order Bells to unlock Ricochet Rush!',
     howToPlayStep3Title: '3. Trigger the Hotfix Combo',
     howToPlayStep3Desc: 'Fill the Hotfix Meter, hit E (or tap HOTFIX), and nail the 3-key arcade combo for a screen-clearing shockwave!',
+    howToPlayStep3DescMobile: 'Fill the Hotfix Meter, tap HOTFIX, and tap the 3 arrow pads in order for a screen-clearing shockwave!',
     close: 'Close',
 
     // Cozy Café Screen
@@ -83,6 +86,7 @@ export const TRANSLATIONS = {
     hpLabel: 'HP',
     xpLabel: 'LV {lvl}',
     hotfixReady: 'HOTFIX READY (E)',
+    hotfixReadyMobile: 'TAP HOTFIX!',
     hotfixCharging: 'HOTFIX {pct}%',
     dashLabel: 'DASH',
     pause: 'Pause',
@@ -99,12 +103,14 @@ export const TRANSLATIONS = {
     // Hotfix QTE
     qteTitle: 'HOTFIX COMBO!',
     qteSubtitle: 'Hit the 3 keys in order to blast the arena!',
+    qteSubtitleMobile: 'Tap the 3 arrow pads in order to blast the arena!',
     qteSuccess: 'HOTFIX DEPLOYED!',
     qteMissed: 'Patch fizzled! Keep moving!',
 
     // Level-Up Modal
     levelUpTitle: 'Level Up! Pick a Power-Up',
     levelUpSubtitle: 'Press 1, 2, or 3 or click a card to continue.',
+    levelUpSubtitleMobile: 'Tap a power-up card to continue.',
     card_bean_blaster_power_name: 'Dark Roast Shots',
     card_bean_blaster_power_desc: '+30% Bean Blaster damage and bigger splash.',
     card_bean_blaster_multishot_name: 'Split Pour',
@@ -239,6 +245,7 @@ export const TRANSLATIONS = {
     howToPlay: 'Cara Main',
     settings: 'Pengaturan',
     controlsHint: 'Gerak: WASD / Panah | Dash: Spasi | Hotfix Ultimate: E',
+    controlsHintMobile: 'Gerak: Joystick | Dash: Tap DASH | Hotfix: Tap HOTFIX',
 
     // How to Play Modal
     howToPlayTitle: 'Cara Main',
@@ -246,8 +253,10 @@ export const TRANSLATIONS = {
     howToPlayStep1Desc: 'Pilih kopi favorit untuk buff shift-mu, lalu pakai Tip untuk upgrade peralatan kedai.',
     howToPlayStep2Title: '2. Tembak Lewat Genangan Espresso & Layani Bel',
     howToPlayStep2Desc: 'Senjata kopimu nembak otomatis. Tekan Spasi untuk Dash & tumpahkan Genangan Espresso — peluru yang melintasinya langsung Overclock (+50% damage & tembus)! Bertarung di dalam lingkaran Bel Pesanan untuk memicu Ricochet Rush!',
+    howToPlayStep2DescMobile: 'Senjata kopimu nembak otomatis. Gerakkan dengan Joystick kiri dan tap DASH untuk menumpahkan Genangan Espresso — peluru yang melintasinya langsung Overclock (+50% damage & tembus)! Bertarung di dalam Bel Pesanan untuk memicu Ricochet Rush!',
     howToPlayStep3Title: '3. Keluarkan Kombo Hotfix',
     howToPlayStep3Desc: 'Kalau meteran Hotfix penuh, tekan E (atau tap HOTFIX) lalu tekan 3 tombol kombo buat nyapu bersih arena!',
+    howToPlayStep3DescMobile: 'Kalau meteran Hotfix penuh, tap tombol HOTFIX lalu tap 3 tombol panah berurutan buat nyapu bersih arena!',
     close: 'Tutup',
 
     // Cozy Café Screen
@@ -305,6 +314,7 @@ export const TRANSLATIONS = {
     hpLabel: 'HP',
     xpLabel: 'LV {lvl}',
     hotfixReady: 'HOTFIX SIAP (E)',
+    hotfixReadyMobile: 'TAP HOTFIX!',
     hotfixCharging: 'HOTFIX {pct}%',
     dashLabel: 'DASH',
     pause: 'Pause',
@@ -321,12 +331,14 @@ export const TRANSLATIONS = {
     // Hotfix QTE
     qteTitle: 'KOMBO HOTFIX!',
     qteSubtitle: 'Tekan 3 tombol berurutan buat ledakkan arena!',
+    qteSubtitleMobile: 'Tap 3 tombol panah berurutan buat ledakkan arena!',
     qteSuccess: 'HOTFIX SUKSES!',
     qteMissed: 'Kombo meleset! Tetap gerak!',
 
     // Level-Up Modal
     levelUpTitle: 'Naik Level! Pilih Power-Up',
     levelUpSubtitle: 'Tekan 1, 2, atau 3, atau klik kartunya langsung.',
+    levelUpSubtitleMobile: 'Tap kartu power-up untuk lanjut.',
     card_bean_blaster_power_name: 'Biji Dark Roast',
     card_bean_blaster_power_desc: '+30% damage Bean Blaster dan ukuran peluru lebih besar.',
     card_bean_blaster_multishot_name: 'Tembakan Ganda',

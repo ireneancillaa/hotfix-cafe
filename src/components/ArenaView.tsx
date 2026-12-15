@@ -12,6 +12,7 @@ import type {
   RunSaveState,
   ShiftResult,
 } from '../types/game';
+import { useIsTouchDevice } from '../utils/useIsTouchDevice';
 import { DashBoltIcon, GearIcon, TipCoinIcon } from './ArcadeIcons';
 
 interface ArenaViewProps {
@@ -67,6 +68,7 @@ export function ArenaView({
   onRetreatToCafe,
 }: ArenaViewProps) {
   const { t } = useI18n();
+  const isTouch = useIsTouchDevice();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<ArenaEngine | null>(null);
@@ -438,7 +440,7 @@ export function ArenaView({
             )}
             <span className="relative z-10">
               {hotfixReady
-                ? t('hotfixReady')
+                ? t(isTouch ? 'hotfixReadyMobile' : 'hotfixReady')
                 : t('hotfixCharging', { pct: hud.hotfixCharge })}
             </span>
           </button>
@@ -467,7 +469,9 @@ export function ArenaView({
             <h2 className="font-display text-2xl font-extrabold text-diner-amber">
               {t('qteTitle')}
             </h2>
-            <p className="mt-1 text-sm text-diner-muted">{t('qteSubtitle')}</p>
+            <p className="mt-1 text-sm text-diner-muted">
+              {t(isTouch ? 'qteSubtitleMobile' : 'qteSubtitle')}
+            </p>
 
             {/* Timer Bar */}
             <div className="mt-4 h-2.5 w-full overflow-hidden rounded bg-diner-bg">
@@ -496,9 +500,11 @@ export function ArenaView({
                     }`}
                   >
                     <span className="text-2xl font-bold">{QTE_ARROW_LABEL[key].glyph}</span>
-                    <span className="mt-1 text-[11px] font-semibold">
-                      {QTE_ARROW_LABEL[key].keyHint}
-                    </span>
+                    {!isTouch && (
+                      <span className="mt-1 text-[11px] font-semibold">
+                        {QTE_ARROW_LABEL[key].keyHint}
+                      </span>
+                    )}
                   </div>
                 );
               })}
@@ -534,7 +540,9 @@ export function ArenaView({
               <h2 id="levelup-title" className="font-display text-2xl font-extrabold text-diner-amber sm:text-3xl">
                 {t('levelUpTitle')}
               </h2>
-              <p className="mt-1 text-sm text-diner-muted">{t('levelUpSubtitle')}</p>
+              <p className="mt-1 text-sm text-diner-muted">
+                {t(isTouch ? 'levelUpSubtitleMobile' : 'levelUpSubtitle')}
+              </p>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">

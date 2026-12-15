@@ -3,6 +3,7 @@ import { APP_META } from '../data/appMeta';
 import { soundEngine } from '../audio/soundEngine';
 import { useI18n } from '../i18n/useI18n';
 import type { AuthUser, ResolvedTheme, RunSaveState } from '../types/game';
+import { useIsTouchDevice } from '../utils/useIsTouchDevice';
 import { CloseIcon, CoffeeEmblem, GearIcon, SoundIcon } from './ArcadeIcons';
 
 interface TitleScreenProps {
@@ -33,6 +34,7 @@ export function TitleScreen({
   onOpenSettings,
 }: TitleScreenProps) {
   const { t } = useI18n();
+  const isTouch = useIsTouchDevice();
   const [showHowTo, setShowHowTo] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef<ResolvedTheme>(resolvedTheme);
@@ -392,7 +394,7 @@ export function TitleScreen({
 
           {/* Controls Strip */}
           <div className="mt-6 rounded-lg border border-diner-border bg-diner-bg px-3.5 py-2.5 text-center font-mono text-xs text-diner-muted">
-            {t('controlsHint')}
+            {t(isTouch ? 'controlsHintMobile' : 'controlsHint')}
           </div>
         </div>
       </main>
@@ -434,13 +436,17 @@ export function TitleScreen({
                 <h3 className="font-display text-base font-bold text-diner-teal">
                   {t('howToPlayStep2Title')}
                 </h3>
-                <p className="mt-1 text-sm text-diner-muted">{t('howToPlayStep2Desc')}</p>
+                <p className="mt-1 text-sm text-diner-muted">
+                  {t(isTouch ? 'howToPlayStep2DescMobile' : 'howToPlayStep2Desc')}
+                </p>
               </div>
               <div className="rounded-xl border border-diner-border bg-diner-bg p-4">
                 <h3 className="font-display text-base font-bold text-diner-coral">
                   {t('howToPlayStep3Title')}
                 </h3>
-                <p className="mt-1 text-sm text-diner-muted">{t('howToPlayStep3Desc')}</p>
+                <p className="mt-1 text-sm text-diner-muted">
+                  {t(isTouch ? 'howToPlayStep3DescMobile' : 'howToPlayStep3Desc')}
+                </p>
               </div>
             </div>
 
