@@ -52,6 +52,16 @@ export function SettingsModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
+  // Lock background page scroll while SettingsModal is open
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   if (!open) return null;
 
   const tabs: { id: SettingsTab; label: string }[] = [
@@ -74,7 +84,7 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/85 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-[#0F172A]/85 p-2.5 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -82,14 +92,14 @@ export function SettingsModal({
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border-2 border-diner-border bg-diner-panel shadow-2xl">
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border-2 border-diner-border bg-diner-panel shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-diner-border bg-diner-bg px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-diner-border bg-diner-bg px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2.5">
-            <GearIcon className="h-5 w-5 text-diner-amber" />
+            <GearIcon className="h-5 w-5 shrink-0 text-diner-amber" />
             <h2
               id="settings-modal-title"
-              className="font-display text-xl font-bold tracking-tight text-diner-cream"
+              className="font-display text-lg font-bold tracking-tight text-diner-cream sm:text-xl"
             >
               {t('settingsTitle')}
             </h2>
@@ -101,17 +111,17 @@ export function SettingsModal({
               handleClose();
             }}
             aria-label={t('close')}
-            className="btn-arcade flex h-11 w-11 items-center justify-center rounded-lg border border-diner-border bg-diner-panel text-diner-cream hover:border-diner-amber"
+            className="btn-arcade flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-diner-border bg-diner-panel text-diner-cream hover:border-diner-amber"
           >
             <CloseIcon className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Tab Bar */}
+        {/* Tab Bar (wraps cleanly on mobile — zero horizontal/diagonal drift) */}
         <div
           role="tablist"
           aria-label={t('settingsTitle')}
-          className="flex gap-1.5 overflow-x-auto border-b border-diner-border bg-diner-bg/60 px-4 py-2.5"
+          className="flex shrink-0 flex-wrap gap-1.5 overflow-hidden border-b border-diner-border bg-diner-bg/60 px-3 py-2.5 sm:px-4"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -125,7 +135,7 @@ export function SettingsModal({
                   soundEngine.playClick();
                   setActiveTab(tab.id);
                 }}
-                className={`min-h-[44px] shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                className={`min-h-[40px] flex-1 basis-[calc(33%-0.375rem)] rounded-lg px-2.5 py-2 text-center text-xs font-semibold transition-colors sm:min-h-[44px] sm:flex-none sm:basis-auto sm:px-3.5 sm:text-sm ${
                   isActive
                     ? 'bg-diner-amber text-diner-bg'
                     : 'bg-diner-elevated text-diner-muted hover:text-diner-cream'
@@ -138,7 +148,7 @@ export function SettingsModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-5">
           {activeTab === 'general' && (
             <div className="space-y-4">
               <div>
@@ -195,14 +205,14 @@ export function SettingsModal({
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-diner-border bg-diner-elevated p-4">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-diner-border bg-diner-elevated p-4">
                 <span className="text-sm font-semibold text-diner-cream">{t('muteSfxLabel')}</span>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={settings.sfxMuted}
                   onClick={() => onUpdateSettings({ sfxMuted: !settings.sfxMuted })}
-                  className={`min-h-[44px] min-w-[84px] rounded-lg px-4 text-sm font-bold ${
+                  className={`min-h-[44px] min-w-[78px] shrink-0 rounded-lg px-3.5 text-sm font-bold ${
                     settings.sfxMuted
                       ? 'bg-diner-coral text-diner-bg'
                       : 'bg-diner-teal text-diner-bg'
@@ -433,7 +443,7 @@ export function SettingsModal({
                       soundEngine.playClick();
                       setConfirmingReset(true);
                     }}
-                    className="btn-arcade min-h-[44px] rounded-lg border-2 border-diner-coral bg-diner-coral/10 px-4 py-2 text-sm font-bold text-diner-coral hover:bg-diner-coral hover:text-diner-bg"
+                    className="btn-arcade min-h-[44px] w-full rounded-lg border-2 border-diner-coral bg-diner-coral/10 px-4 py-2 text-sm font-bold text-diner-coral hover:bg-diner-coral hover:text-diner-bg sm:w-auto"
                   >
                     {t('resetProgressBtn')}
                   </button>
@@ -521,14 +531,14 @@ export function SettingsModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-diner-border bg-diner-bg px-5 py-3">
+        <div className="flex shrink-0 justify-end border-t border-diner-border bg-diner-bg px-4 py-3 sm:px-5">
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               handleClose();
             }}
-            className="btn-arcade min-h-[44px] rounded-lg bg-diner-amber px-6 py-2 text-sm font-bold text-diner-bg"
+            className="btn-arcade min-h-[44px] w-full rounded-lg bg-diner-amber px-6 py-2 text-sm font-bold text-diner-bg sm:w-auto"
           >
             {t('close')}
           </button>
