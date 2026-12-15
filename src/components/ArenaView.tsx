@@ -222,18 +222,18 @@ export function ArenaView({
       <canvas ref={canvasRef} className="block h-full w-full touch-none" />
 
       {/* Top HUD Bar */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 p-3 sm:p-4">
-        <div className="mx-auto flex max-w-6xl items-start justify-between gap-3">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 px-2.5 pt-[max(0.65rem,env(safe-area-inset-top))] sm:p-4">
+        <div className="mx-auto flex max-w-6xl items-start justify-between gap-2 sm:gap-3">
           {/* Left: HP & XP Bars */}
-          <div className="pointer-events-auto w-48 space-y-2 rounded-xl border-2 border-diner-border bg-diner-panel/92 p-2.5 sm:w-64">
+          <div className="pointer-events-auto w-32 space-y-1.5 rounded-xl border-2 border-diner-border bg-diner-panel/92 p-2 sm:w-60 sm:space-y-2 sm:p-2.5">
             <div>
-              <div className="flex justify-between font-mono text-xs font-bold">
+              <div className="flex justify-between font-mono text-[10px] font-bold sm:text-xs">
                 <span className="text-diner-coral">{t('hpLabel')}</span>
                 <span className="text-diner-cream tabular-nums">
                   {hud.hp}/{hud.maxHp}
                 </span>
               </div>
-              <div className="mt-1 h-2.5 w-full overflow-hidden rounded bg-diner-bg">
+              <div className="mt-1 h-2 w-full overflow-hidden rounded bg-diner-bg sm:h-2.5">
                 <div
                   className="h-full bg-diner-coral transition-all duration-100"
                   style={{ width: `${hpPct}%` }}
@@ -242,13 +242,13 @@ export function ArenaView({
             </div>
 
             <div>
-              <div className="flex justify-between font-mono text-[11px] font-bold">
+              <div className="flex justify-between font-mono text-[10px] font-bold sm:text-[11px]">
                 <span className="text-diner-teal">{t('xpLabel', { lvl: hud.level })}</span>
                 <span className="text-diner-muted tabular-nums">
                   {hud.xp}/{hud.xpToNext}
                 </span>
               </div>
-              <div className="mt-1 h-2 w-full overflow-hidden rounded bg-diner-bg">
+              <div className="mt-1 h-1.5 w-full overflow-hidden rounded bg-diner-bg sm:h-2">
                 <div
                   className="h-full bg-diner-teal transition-all duration-100"
                   style={{ width: `${xpPct}%` }}
@@ -258,10 +258,10 @@ export function ArenaView({
           </div>
 
           {/* Center: Timer / Boss HP */}
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex items-center gap-2">
-              <div className="rounded-xl border-2 border-diner-amber bg-diner-panel/95 px-4 py-1.5 text-center">
-                <div className="font-mono text-2xl font-extrabold text-diner-amber tabular-nums">
+          <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+            <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-2">
+              <div className="rounded-xl border-2 border-diner-amber bg-diner-panel/95 px-2.5 py-1 text-center sm:px-4 sm:py-1.5">
+                <div className="font-mono text-lg font-extrabold text-diner-amber tabular-nums sm:text-2xl">
                   {String(Math.floor(timeLeft / 60)).padStart(2, '0')}:
                   {String(timeLeft % 60).padStart(2, '0')}
                 </div>
@@ -269,12 +269,12 @@ export function ArenaView({
 
               {hud.rushStreak > 0 && (
                 <div
-                  className={`rounded-xl border-2 bg-diner-panel/95 px-3 py-1.5 text-center ${
+                  className={`rounded-xl border-2 bg-diner-panel/95 px-2.5 py-1 text-center sm:px-3 sm:py-1.5 ${
                     hud.rushStreak >= 3 ? 'border-diner-teal' : 'border-diner-amber'
                   }`}
                 >
                   <div
-                    className={`font-mono text-xs font-extrabold tabular-nums ${
+                    className={`font-mono text-[10px] font-extrabold tabular-nums sm:text-xs ${
                       hud.rushStreak >= 3 ? 'text-diner-teal' : 'text-diner-amber'
                     }`}
                   >
@@ -282,7 +282,7 @@ export function ArenaView({
                       ? t('ricochetRushLabel', { streak: hud.rushStreak })
                       : t('rushStreakLabel', { streak: hud.rushStreak })}
                   </div>
-                  <div className="mt-1 h-1.5 w-20 overflow-hidden rounded bg-diner-bg">
+                  <div className="mt-1 h-1.5 w-16 overflow-hidden rounded bg-diner-bg sm:w-20">
                     <div
                       className={`h-full transition-all duration-100 ${
                         hud.rushStreak >= 3 ? 'bg-diner-teal' : 'bg-diner-amber'
@@ -352,10 +352,10 @@ export function ArenaView({
       </div>
 
       {/* Bottom Action Bar (Desktop Hotfix & Dash Status + Mobile Touch Controls) */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between p-4 sm:p-5">
-        {/* Mobile Virtual Joystick (touch-locked so screen never scrolls/pans) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 sm:p-5">
+        {/* Mobile Virtual Joystick (visible on small screens AND touch devices in landscape) */}
         <div
-          className="pointer-events-auto relative flex h-28 w-28 touch-none select-none items-center justify-center rounded-full border-2 border-diner-border bg-diner-panel/75 md:hidden"
+          className="pointer-events-auto relative flex h-24 w-24 touch-none select-none items-center justify-center rounded-full border-2 border-diner-border bg-diner-panel/75 sm:h-28 sm:w-28 md:hidden [@media(pointer:coarse)]:flex"
           onPointerDown={(e) => {
             e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -404,12 +404,12 @@ export function ArenaView({
         </div>
 
         {/* Center/Right Hotfix Meter + Dash Controls */}
-        <div className="pointer-events-auto ml-auto flex items-center gap-3">
+        <div className="pointer-events-auto ml-auto flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-3">
           <button
             type="button"
             onClick={() => engineRef.current?.triggerDash()}
             disabled={hud.dashReadyRatio < 1}
-            className={`btn-arcade flex min-h-[52px] items-center gap-2 rounded-xl border-2 px-4 py-2 font-mono text-xs font-extrabold ${
+            className={`btn-arcade flex min-h-[46px] items-center gap-2 rounded-xl border-2 px-3.5 py-2 font-mono text-xs font-extrabold sm:min-h-[52px] sm:px-4 ${
               hud.dashReadyRatio >= 1
                 ? 'border-diner-teal bg-diner-panel text-diner-teal hover:bg-diner-teal hover:text-diner-bg'
                 : 'border-diner-border bg-diner-panel/75 text-diner-muted'
@@ -423,7 +423,7 @@ export function ArenaView({
             type="button"
             disabled={!hotfixReady}
             onClick={() => engineRef.current?.triggerHotfixQte()}
-            className={`btn-arcade relative min-h-[52px] min-w-[155px] overflow-hidden rounded-xl border-2 px-4 py-2 font-mono text-xs font-extrabold ${
+            className={`btn-arcade relative min-h-[48px] min-w-[132px] overflow-hidden rounded-xl border-2 px-3.5 py-2 font-mono text-xs font-extrabold sm:min-h-[52px] sm:min-w-[155px] sm:px-4 ${
               hotfixReady
                 ? 'border-diner-amber bg-diner-amber text-diner-bg'
                 : 'border-diner-border bg-diner-panel/90 text-diner-cream'

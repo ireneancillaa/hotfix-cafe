@@ -2058,8 +2058,8 @@ export class ArenaEngine {
   }
 
   private drawMiniMap(ctx: CanvasRenderingContext2D): void {
-    // Only show on screens wide enough so it never crowds mobile virtual joystick
-    if (this.viewW < 640) return;
+    // Only show on desktop-sized viewports so it never overlaps mobile portrait/landscape touch joystick
+    if (this.viewW < 768 || this.viewH < 520) return;
 
     const mapW = 144;
     const mapH = Math.round((WORLD_HEIGHT / WORLD_WIDTH) * mapW);
