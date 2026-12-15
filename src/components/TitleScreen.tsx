@@ -232,7 +232,7 @@ export function TitleScreen({
   }, []);
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-diner-bg text-diner-cream">
+    <div className="fixed inset-0 flex h-dvh w-screen flex-col overflow-hidden overscroll-none bg-diner-bg text-diner-cream">
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -240,18 +240,18 @@ export function TitleScreen({
       />
 
       {/* Top Utility Bar */}
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-8">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs font-semibold text-diner-muted">
+      <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:px-8 sm:py-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="font-mono text-[11px] font-semibold text-diner-muted sm:text-xs">
             v{APP_META.version}
           </span>
           {user && (
-            <span className="rounded-lg border border-diner-teal/60 bg-diner-panel px-2.5 py-1 font-mono text-xs font-bold text-diner-teal">
+            <span className="rounded-lg border border-diner-teal/60 bg-diner-panel px-2 py-0.5 font-mono text-[11px] font-bold text-diner-teal sm:px-2.5 sm:py-1 sm:text-xs">
               @{user.username}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {user && (
             <button
               type="button"
@@ -259,7 +259,7 @@ export function TitleScreen({
                 soundEngine.playClick();
                 onLogout();
               }}
-              className="btn-arcade min-h-[44px] rounded-lg border-2 border-diner-border bg-diner-panel px-3.5 text-xs font-bold text-diner-muted hover:border-diner-coral hover:text-diner-coral"
+              className="btn-arcade min-h-[40px] rounded-lg border-2 border-diner-border bg-diner-panel px-2.5 text-[11px] font-bold text-diner-muted hover:border-diner-coral hover:text-diner-coral sm:min-h-[44px] sm:px-3.5 sm:text-xs"
             >
               {t('logOut')}
             </button>
@@ -270,7 +270,7 @@ export function TitleScreen({
               onToggleMute();
             }}
             aria-label={sfxMuted ? t('soundMuted') : t('soundOn')}
-            className="btn-arcade flex min-h-[44px] items-center gap-2 rounded-lg border-2 border-diner-border bg-diner-panel px-3.5 text-xs font-bold text-diner-cream hover:border-diner-amber"
+            className="btn-arcade flex min-h-[40px] items-center gap-1.5 rounded-lg border-2 border-diner-border bg-diner-panel px-2.5 text-[11px] font-bold text-diner-cream hover:border-diner-amber sm:min-h-[44px] sm:gap-2 sm:px-3.5 sm:text-xs"
           >
             <SoundIcon muted={sfxMuted} className="h-4 w-4 text-diner-amber" />
             <span className="hidden sm:inline">{sfxMuted ? t('soundMuted') : t('soundOn')}</span>
@@ -281,7 +281,7 @@ export function TitleScreen({
               soundEngine.playClick();
               onOpenSettings();
             }}
-            className="btn-arcade flex min-h-[44px] items-center gap-2 rounded-lg border-2 border-diner-border bg-diner-panel px-3.5 text-xs font-bold text-diner-cream hover:border-diner-amber"
+            className="btn-arcade flex min-h-[40px] items-center gap-1.5 rounded-lg border-2 border-diner-border bg-diner-panel px-2.5 text-[11px] font-bold text-diner-cream hover:border-diner-amber sm:min-h-[44px] sm:gap-2 sm:px-3.5 sm:text-xs"
           >
             <GearIcon className="h-4 w-4 text-diner-amber" />
             <span>{t('settings')}</span>
@@ -289,27 +289,27 @@ export function TitleScreen({
         </div>
       </header>
 
-      {/* Center Marquee */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-4">
-        <div className="w-full max-w-lg rounded-2xl border-2 border-diner-border bg-diner-panel/95 p-6 shadow-2xl sm:p-9">
-          <div className="flex items-center gap-4">
-            <CoffeeEmblem className="h-14 w-14 shrink-0" />
-            <div>
-              <h1 className="font-display text-4xl font-extrabold tracking-tight text-diner-cream sm:text-5xl">
+      {/* Center Marquee (locked to viewport, responsive font & spacing scale) */}
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 sm:px-4 sm:pb-10 sm:pt-3">
+        <div className="w-full max-w-lg rounded-2xl border-2 border-diner-border bg-diner-panel/95 p-4 shadow-2xl sm:p-8">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <CoffeeEmblem className="h-11 w-11 shrink-0 sm:h-14 sm:w-14" />
+            <div className="min-w-0">
+              <h1 className="font-display text-[clamp(1.65rem,6vw,3rem)] font-extrabold leading-none tracking-tight text-diner-cream">
                 Hotfix Café
               </h1>
-              <p className="mt-0.5 font-mono text-sm font-semibold text-diner-amber">
+              <p className="mt-1 font-mono text-[clamp(0.7rem,2.4vw,0.875rem)] font-semibold text-diner-amber">
                 {t('brandTagline')}
               </p>
             </div>
           </div>
 
-          <p className="mt-5 text-base leading-relaxed text-diner-muted">
+          <p className="mt-3 text-[clamp(0.8rem,2.8vw,1rem)] leading-snug text-diner-muted sm:mt-4 sm:leading-relaxed">
             {t('titleSubtitle')}
           </p>
 
           {/* Primary Actions */}
-          <div className="mt-7 flex flex-col gap-3">
+          <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:gap-3">
             {user ? (
               <>
                 {savedRun && (
@@ -319,7 +319,7 @@ export function TitleScreen({
                       soundEngine.playBrew();
                       onContinue();
                     }}
-                    className="btn-arcade min-h-[52px] w-full rounded-xl bg-diner-amber px-5 py-3 font-display text-lg font-extrabold text-diner-bg"
+                    className="btn-arcade min-h-[44px] w-full rounded-xl bg-diner-amber px-4 py-2 font-display text-[clamp(0.95rem,3.4vw,1.125rem)] font-extrabold text-diner-bg sm:min-h-[52px] sm:px-5 sm:py-3"
                   >
                     {t('continueShift', { day: savedRun.day })}
                   </button>
@@ -331,7 +331,7 @@ export function TitleScreen({
                     soundEngine.playBrew();
                     onStartNew();
                   }}
-                  className={`btn-arcade min-h-[52px] w-full rounded-xl px-5 py-3 font-display text-lg font-extrabold ${
+                  className={`btn-arcade min-h-[44px] w-full rounded-xl px-4 py-2 font-display text-[clamp(0.95rem,3.4vw,1.125rem)] font-extrabold sm:min-h-[52px] sm:px-5 sm:py-3 ${
                     savedRun
                       ? 'border-2 border-diner-teal bg-diner-teal/15 text-diner-cream hover:bg-diner-teal hover:text-diner-bg'
                       : 'bg-diner-amber text-diner-bg'
@@ -348,7 +348,7 @@ export function TitleScreen({
                     soundEngine.playBrew();
                     onPlayAsGuest();
                   }}
-                  className="btn-arcade min-h-[52px] w-full rounded-xl bg-diner-amber px-5 py-3 font-display text-lg font-extrabold text-diner-bg"
+                  className="btn-arcade min-h-[44px] w-full rounded-xl bg-diner-amber px-4 py-2 font-display text-[clamp(0.95rem,3.4vw,1.125rem)] font-extrabold text-diner-bg sm:min-h-[52px] sm:px-5 sm:py-3"
                 >
                   {t('playAsGuest')}
                 </button>
@@ -359,23 +359,23 @@ export function TitleScreen({
                     soundEngine.playClick();
                     onOpenAuth();
                   }}
-                  className="btn-arcade min-h-[52px] w-full rounded-xl border-2 border-diner-teal bg-diner-teal/15 px-5 py-3 font-display text-base font-extrabold text-diner-cream hover:bg-diner-teal hover:text-diner-bg"
+                  className="btn-arcade min-h-[44px] w-full rounded-xl border-2 border-diner-teal bg-diner-teal/15 px-4 py-2 font-display text-[clamp(0.875rem,3vw,1rem)] font-extrabold text-diner-cream hover:bg-diner-teal hover:text-diner-bg sm:min-h-[52px] sm:px-5 sm:py-3"
                 >
                   {t('loginOrRegister')}
                 </button>
 
-                <p className="text-center text-xs text-diner-muted">{t('guestNote')}</p>
+                <p className="text-center text-[11px] text-diner-muted sm:text-xs">{t('guestNote')}</p>
               </>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
                   setShowHowTo(true);
                 }}
-                className="btn-arcade min-h-[46px] rounded-xl border-2 border-diner-border bg-diner-elevated px-4 py-2.5 text-sm font-bold text-diner-cream hover:border-diner-cream/40"
+                className="btn-arcade min-h-[42px] rounded-xl border-2 border-diner-border bg-diner-elevated px-3 py-2 text-xs font-bold text-diner-cream hover:border-diner-cream/40 sm:min-h-[46px] sm:px-4 sm:py-2.5 sm:text-sm"
               >
                 {t('howToPlay')}
               </button>
@@ -385,7 +385,7 @@ export function TitleScreen({
                   soundEngine.playClick();
                   onOpenSettings();
                 }}
-                className="btn-arcade min-h-[46px] rounded-xl border-2 border-diner-border bg-diner-elevated px-4 py-2.5 text-sm font-bold text-diner-cream hover:border-diner-cream/40"
+                className="btn-arcade min-h-[42px] rounded-xl border-2 border-diner-border bg-diner-elevated px-3 py-2 text-xs font-bold text-diner-cream hover:border-diner-cream/40 sm:min-h-[46px] sm:px-4 sm:py-2.5 sm:text-sm"
               >
                 {t('settings')}
               </button>
@@ -393,7 +393,7 @@ export function TitleScreen({
           </div>
 
           {/* Controls Strip */}
-          <div className="mt-6 rounded-lg border border-diner-border bg-diner-bg px-3.5 py-2.5 text-center font-mono text-xs text-diner-muted">
+          <div className="mt-3.5 rounded-lg border border-diner-border bg-diner-bg px-3 py-2 text-center font-mono text-[clamp(0.65rem,2.3vw,0.75rem)] text-diner-muted sm:mt-5 sm:px-3.5 sm:py-2.5">
             {t(isTouch ? 'controlsHintMobile' : 'controlsHint')}
           </div>
         </div>
