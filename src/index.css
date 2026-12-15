@@ -42,6 +42,7 @@ body,
   color: var(--color-diner-cream);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior: none;
 }
 
 /* Tactile arcade focus indicator (R-32) */

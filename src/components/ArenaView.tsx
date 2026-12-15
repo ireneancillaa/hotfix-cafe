@@ -128,7 +128,18 @@ export function ArenaView({
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
+    // Lock page scroll & overscroll while in the Arena on mobile
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+
     return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
       if (qteBannerTimerRef.current !== null) {
         window.clearTimeout(qteBannerTimerRef.current);
       }
@@ -206,7 +217,7 @@ export function ArenaView({
   return (
     <div
       ref={containerRef}
-      className="relative h-screen w-screen select-none overflow-hidden bg-diner-bg"
+      className="fixed inset-0 h-dvh w-screen touch-none overscroll-none select-none overflow-hidden bg-diner-bg"
     >
       <canvas ref={canvasRef} className="block h-full w-full touch-none" />
 
@@ -342,36 +353,45 @@ export function ArenaView({
 
       {/* Bottom Action Bar (Desktop Hotfix & Dash Status + Mobile Touch Controls) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between p-4 sm:p-5">
-        {/* Mobile Virtual Joystick (touch-friendly on small/touch screens) */}
+        {/* Mobile Virtual Joystick (touch-locked so screen never scrolls/pans) */}
         <div
-          className="pointer-events-auto relative flex h-28 w-28 items-center justify-center rounded-full border-2 border-diner-border bg-diner-panel/75 md:hidden"
-          onTouchStart={(e) => {
-            const touch = e.touches[0];
+          className="pointer-events-auto relative flex h-28 w-28 touch-none select-none items-center justify-center rounded-full border-2 border-diner-border bg-diner-panel/75 md:hidden"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
             const rect = e.currentTarget.getBoundingClientRect();
             joyOriginRef.current = {
               x: rect.left + rect.width / 2,
               y: rect.top + rect.height / 2,
             };
-            const dx = (touch.clientX - joyOriginRef.current.x) / 42;
-            const dy = (touch.clientY - joyOriginRef.current.y) / 42;
+            const dx = (e.clientX - joyOriginRef.current.x) / 42;
+            const dy = (e.clientY - joyOriginRef.current.y) / 42;
             const len = Math.hypot(dx, dy);
             const nx = len > 1 ? dx / len : dx;
             const ny = len > 1 ? dy / len : dy;
             setJoyKnob({ x: nx * 30, y: ny * 30 });
             engineRef.current?.setVirtualJoystick(nx, ny);
           }}
-          onTouchMove={(e) => {
+          onPointerMove={(e) => {
             if (!joyOriginRef.current) return;
-            const touch = e.touches[0];
-            const dx = (touch.clientX - joyOriginRef.current.x) / 42;
-            const dy = (touch.clientY - joyOriginRef.current.y) / 42;
+            e.preventDefault();
+            const dx = (e.clientX - joyOriginRef.current.x) / 42;
+            const dy = (e.clientY - joyOriginRef.current.y) / 42;
             const len = Math.hypot(dx, dy);
             const nx = len > 1 ? dx / len : dx;
             const ny = len > 1 ? dy / len : dy;
             setJoyKnob({ x: nx * 30, y: ny * 30 });
             engineRef.current?.setVirtualJoystick(nx, ny);
           }}
-          onTouchEnd={() => {
+          onPointerUp={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+            joyOriginRef.current = null;
+            setJoyKnob({ x: 0, y: 0 });
+            engineRef.current?.setVirtualJoystick(0, 0);
+          }}
+          onPointerCancel={() => {
             joyOriginRef.current = null;
             setJoyKnob({ x: 0, y: 0 });
             engineRef.current?.setVirtualJoystick(0, 0);
