@@ -154,6 +154,12 @@ export const TRANSLATIONS = {
     muteSfxLabel: 'Mute All Sound Effects',
     testSoundBtn: 'Test Arcade Sound',
 
+    themeLabel: 'Display Theme',
+    themeDesc: 'Choose Dark (Midnight Diner), Light (Morning Café), or follow your device.',
+    themeSystem: 'System (Device)',
+    themeDark: 'Dark (Midnight)',
+    themeLight: 'Light (Morning)',
+
     showFpsLabel: 'Show Live FPS Counter',
     showFpsDesc: 'Displays real-time frames per second during gameplay.',
     fpsCapLabel: 'Frame Rate Limit',
@@ -369,6 +375,12 @@ export const TRANSLATIONS = {
     masterVolumeLabel: 'Volume Utama',
     muteSfxLabel: 'Matikan Semua Efek Suara',
     testSoundBtn: 'Coba Suara Arcade',
+
+    themeLabel: 'Tema Tampilan',
+    themeDesc: 'Pilih Gelap (Midnight Diner), Terang (Morning Café), atau ikuti mode perangkat.',
+    themeSystem: 'Ikuti Device',
+    themeDark: 'Gelap (Midnight)',
+    themeLight: 'Terang (Morning)',
 
     showFpsLabel: 'Tampilkan FPS',
     showFpsDesc: 'Menampilkan angka FPS secara langsung saat bermain.',

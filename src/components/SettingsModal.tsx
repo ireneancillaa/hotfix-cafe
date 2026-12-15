@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { APP_META } from '../data/appMeta';
 import { soundEngine } from '../audio/soundEngine';
 import { useI18n } from '../i18n/useI18n';
-import type { AuthUser, CareerStats, FpsCap, GameSettings, Language } from '../types/game';
+import type { AuthUser, CareerStats, FpsCap, GameSettings, Language, ThemeMode } from '../types/game';
 import { CloseIcon, GearIcon } from './ArcadeIcons';
 
 type SettingsTab = 'general' | 'audio' | 'display' | 'profile' | 'about';
@@ -224,6 +224,40 @@ export function SettingsModal({
 
           {activeTab === 'display' && (
             <div className="space-y-4">
+              <div className="rounded-lg border border-diner-border bg-diner-elevated p-4">
+                <div className="text-sm font-semibold text-diner-cream">{t('themeLabel')}</div>
+                <div className="mt-0.5 text-xs text-diner-muted">{t('themeDesc')}</div>
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {(
+                    [
+                      { mode: 'system' as ThemeMode, label: t('themeSystem') },
+                      { mode: 'dark' as ThemeMode, label: t('themeDark') },
+                      { mode: 'light' as ThemeMode, label: t('themeLight') },
+                    ]
+                  ).map((item) => {
+                    const active = settings.theme === item.mode;
+                    return (
+                      <button
+                        key={item.mode}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onUpdateSettings({ theme: item.mode });
+                        }}
+                        className={`btn-arcade min-h-[48px] rounded-lg border-2 px-3 py-2 text-xs font-bold ${
+                          active
+                            ? 'border-diner-amber bg-diner-amber text-diner-bg'
+                            : 'border-diner-border bg-diner-panel text-diner-cream hover:border-diner-cream/40'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between gap-4 rounded-lg border border-diner-border bg-diner-elevated p-4">
                 <div>
                   <div className="text-sm font-semibold text-diner-cream">{t('showFpsLabel')}</div>

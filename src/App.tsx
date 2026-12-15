@@ -15,6 +15,7 @@ import type {
   DinerUpgradeId,
   GamePhase,
   GameSettings,
+  ResolvedTheme,
   RunSaveState,
   ShiftResult,
 } from './types/game';
@@ -50,6 +51,28 @@ export function App() {
   const [lastResult, setLastResult] = useState<ShiftResult | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return true;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  const resolvedTheme: ResolvedTheme =
+    settings.theme === 'system' ? (systemPrefersDark ? 'dark' : 'light') : settings.theme;
+
+  // Track OS/device color scheme changes live when in System mode
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Apply resolved theme attribute to <html>
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolvedTheme;
+    document.documentElement.style.colorScheme = resolvedTheme;
+  }, [resolvedTheme]);
 
   // Sync audio engine & persist settings (language, audio, FPS) regardless of Guest/Auth
   useEffect(() => {
@@ -249,6 +272,7 @@ export function App() {
         <TitleScreen
           user={user}
           savedRun={savedRun}
+          resolvedTheme={resolvedTheme}
           sfxMuted={settings.sfxMuted}
           onToggleMute={handleToggleMute}
           onPlayAsGuest={handlePlayAsGuest}
@@ -280,6 +304,7 @@ export function App() {
         <ArenaView
           run={activeRun}
           settings={settings}
+          resolvedTheme={resolvedTheme}
           settingsOpen={settingsOpen || authOpen}
           onOpenSettings={() => setSettingsOpen(true)}
           onShiftComplete={handleShiftComplete}

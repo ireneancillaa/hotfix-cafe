@@ -18,6 +18,20 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Morning Café Light Mode Palette (WCAG AA Verified) */
+:root[data-theme="light"] {
+  --color-diner-bg: #f6efe2;
+  --color-diner-panel: #fffaf0;
+  --color-diner-elevated: #ece3d2;
+  --color-diner-border: #cbbca3;
+  --color-diner-cream: #1f1a17;
+  --color-diner-muted: #5c5147;
+  --color-diner-amber: #b4690e;
+  --color-diner-amber-dark: #8f5008;
+  --color-diner-teal: #0f766e;
+  --color-diner-coral: #c83e3b;
+}
+
 html,
 body,
 #root {

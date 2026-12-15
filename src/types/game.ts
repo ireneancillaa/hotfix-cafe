@@ -1,5 +1,9 @@
 export type Language = 'en' | 'id';
 
+export type ThemeMode = 'system' | 'dark' | 'light';
+
+export type ResolvedTheme = 'dark' | 'light';
+
 export type FpsCap = 30 | 60 | 0; // 0 = Unlimited
 
 export type GamePhase =
@@ -17,6 +21,7 @@ export interface AuthUser {
 
 export interface GameSettings {
   language: Language;
+  theme: ThemeMode;
   masterVolume: number; // 0..1
   sfxMuted: boolean;
   showFps: boolean;

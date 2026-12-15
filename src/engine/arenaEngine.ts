@@ -7,6 +7,7 @@ import type {
   FpsCap,
   QteKey,
   QteState,
+  ResolvedTheme,
   RunSaveState,
   ShiftResult,
 } from '../types/game';
@@ -138,6 +139,7 @@ export interface ArenaCallbacks {
 export interface ArenaRuntimeOptions {
   fpsCap: FpsCap;
   screenShake: boolean;
+  theme: ResolvedTheme;
 }
 
 const WORLD_WIDTH = 2400;
@@ -1712,7 +1714,8 @@ export class ArenaEngine {
 
   private render(): void {
     const ctx = this.ctx;
-    ctx.fillStyle = '#0F172A';
+    const isLight = this.options.theme === 'light';
+    ctx.fillStyle = isLight ? '#F6EFE2' : '#0F172A';
     ctx.fillRect(0, 0, this.viewW, this.viewH);
 
     // Camera centered on player, clamped to world
@@ -1738,7 +1741,7 @@ export class ArenaEngine {
     const startY = Math.max(0, Math.floor(camY / tile) * tile);
     const endY = Math.min(WORLD_HEIGHT, camY + this.viewH + tile);
 
-    ctx.fillStyle = '#131D31';
+    ctx.fillStyle = isLight ? '#ECE3D2' : '#131D31';
     for (let y = startY; y < endY; y += tile) {
       for (let x = startX; x < endX; x += tile) {
         if ((Math.floor(x / tile) + Math.floor(y / tile)) % 2 === 0) {
@@ -1748,7 +1751,7 @@ export class ArenaEngine {
     }
 
     // Playable Diner Counter Border
-    ctx.strokeStyle = '#F5B73B';
+    ctx.strokeStyle = isLight ? '#B4690E' : '#F5B73B';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, WORLD_WIDTH - 16, WORLD_HEIGHT - 16);
 
@@ -1971,13 +1974,19 @@ export class ArenaEngine {
   }
 
   private drawObstacle(ctx: CanvasRenderingContext2D, obs: ArenaObstacle): void {
+    const isLight = this.options.theme === 'light';
     ctx.save();
     // Ground drop shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillStyle = isLight ? 'rgba(31, 26, 23, 0.16)' : 'rgba(0, 0, 0, 0.35)';
     ctx.fillRect(obs.x + 6, obs.y + 8, obs.w, obs.h);
 
-    const fillColor =
-      obs.style === 'server_rack'
+    const fillColor = isLight
+      ? obs.style === 'server_rack'
+        ? '#E6DCD0'
+        : obs.style === 'booth'
+          ? '#F1E3CE'
+          : '#FFF8EB'
+      : obs.style === 'server_rack'
         ? '#141E33'
         : obs.style === 'booth'
           ? '#261C2C'
@@ -1987,8 +1996,15 @@ export class ArenaEngine {
               ? '#1B283C'
               : '#1E293B';
 
-    const borderColor =
-      obs.style === 'server_rack'
+    const borderColor = isLight
+      ? obs.style === 'server_rack'
+        ? '#C83E3B'
+        : obs.style === 'pillar'
+          ? '#0F766E'
+          : obs.style === 'divider'
+            ? '#7C6D5C'
+            : '#B4690E'
+      : obs.style === 'server_rack'
         ? '#F25F5C'
         : obs.style === 'booth'
           ? '#F5B73B'
@@ -2052,15 +2068,16 @@ export class ArenaEngine {
     const sx = mapW / WORLD_WIDTH;
     const sy = mapH / WORLD_HEIGHT;
 
+    const isLight = this.options.theme === 'light';
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = isLight ? 'rgba(255, 250, 240, 0.9)' : 'rgba(15, 23, 42, 0.84)';
+    ctx.strokeStyle = isLight ? '#CBBCA3' : '#334155';
     ctx.lineWidth = 2;
     ctx.fillRect(mx, my, mapW, mapH);
     ctx.strokeRect(mx, my, mapW, mapH);
 
     // Obstacles
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = isLight ? '#A8967E' : '#475569';
     for (const obs of this.obstacles) {
       ctx.fillRect(mx + obs.x * sx, my + obs.y * sy, Math.max(2, obs.w * sx), Math.max(2, obs.h * sy));
     }

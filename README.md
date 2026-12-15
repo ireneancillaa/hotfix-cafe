@@ -40,7 +40,7 @@ Each run spans **5 consecutive shifts (Day 1 to Day 5)**, taking roughly 8 to 10
 - **House Brews & Build Synergy:** Four pre-shift brews (*Double Espresso*, *Matcha Fizz*, *Caramel Latte*, *Nitro Cold Brew*), four permanent diner upgrades, and eight in-arena level-up power-ups (*Bean Blaster*, *Steam Mug Orbit*, *Foam Shockwave*, *Frother Laser*, and more).
 - **Play as Guest or Local Account Save:** Jump in immediately as a Guest (temporary session memory) or create a local account via Login/Register to persist shift progress and career stats across browser sessions.
 - **Bilingual UI (English & Bahasa Indonesia):** Defaults to English with instant switching to Bahasa Indonesia in Settings. Language preferences persist across reloads and logouts.
-- **Standard Game Settings:** Master volume slider, sound mute toggle, live FPS counter, configurable frame rate cap (`30 FPS`, `60 FPS`, `Unlimited`), camera screen shake toggle, editable barista profile, local career stats, and Privacy Policy.
+- **Standard Game Settings & Display Themes:** System/Dark/Light theme modes synced across UI and Canvas 2D, master volume slider, sound mute toggle, live FPS counter, configurable frame rate cap (`30 FPS`, `60 FPS`, `Unlimited`), camera screen shake toggle, editable barista profile, local career stats, and Privacy Policy.
 - **Procedural Retro Arcade Audio:** Synthesized directly with the Web Audio API (zero external audio files).
 
 ---

@@ -1,9 +1,10 @@
-import type { CareerStats, FpsCap, GameSettings, Language, RunSaveState } from '../types/game';
+import type { CareerStats, FpsCap, GameSettings, Language, RunSaveState, ThemeMode } from '../types/game';
 
 const SETTINGS_KEY = 'hotfix_cafe_settings_v1';
 
 export const DEFAULT_SETTINGS: GameSettings = {
   language: 'en',
+  theme: 'system',
   masterVolume: 0.7,
   sfxMuted: false,
   showFps: false,
@@ -55,6 +56,10 @@ function isLanguage(value: unknown): value is Language {
   return value === 'en' || value === 'id';
 }
 
+function isThemeMode(value: unknown): value is ThemeMode {
+  return value === 'system' || value === 'dark' || value === 'light';
+}
+
 function isFpsCap(value: unknown): value is FpsCap {
   return value === 30 || value === 60 || value === 0;
 }
@@ -66,6 +71,7 @@ export function loadSettings(): GameSettings {
     const parsed = JSON.parse(raw) as Partial<GameSettings>;
     return {
       language: isLanguage(parsed.language) ? parsed.language : DEFAULT_SETTINGS.language,
+      theme: isThemeMode(parsed.theme) ? parsed.theme : DEFAULT_SETTINGS.theme,
       masterVolume:
         typeof parsed.masterVolume === 'number' && parsed.masterVolume >= 0 && parsed.masterVolume <= 1
           ? parsed.masterVolume

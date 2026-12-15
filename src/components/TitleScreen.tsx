@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { APP_META } from '../data/appMeta';
 import { soundEngine } from '../audio/soundEngine';
 import { useI18n } from '../i18n/useI18n';
-import type { AuthUser, RunSaveState } from '../types/game';
+import type { AuthUser, ResolvedTheme, RunSaveState } from '../types/game';
 import { CloseIcon, CoffeeEmblem, GearIcon, SoundIcon } from './ArcadeIcons';
 
 interface TitleScreenProps {
   user: AuthUser | null;
   savedRun: RunSaveState | null;
+  resolvedTheme: ResolvedTheme;
   sfxMuted: boolean;
   onToggleMute: () => void;
   onPlayAsGuest: () => void;
@@ -21,6 +22,7 @@ interface TitleScreenProps {
 export function TitleScreen({
   user,
   savedRun,
+  resolvedTheme,
   sfxMuted,
   onToggleMute,
   onPlayAsGuest,
@@ -33,6 +35,11 @@ export function TitleScreen({
   const { t } = useI18n();
   const [showHowTo, setShowHowTo] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const themeRef = useRef<ResolvedTheme>(resolvedTheme);
+
+  useEffect(() => {
+    themeRef.current = resolvedTheme;
+  }, [resolvedTheme]);
 
   useEffect(() => {
     if (!showHowTo) return;
@@ -124,12 +131,13 @@ export function TitleScreen({
       pointer.vx = dt > 0.0001 ? (pointer.smoothX - prevSmoothX) / dt : 0;
       pointer.vy = dt > 0.0001 ? (pointer.smoothY - prevSmoothY) / dt : 0;
 
-      ctx.fillStyle = '#0F172A';
+      const isLight = themeRef.current === 'light';
+      ctx.fillStyle = isLight ? '#F6EFE2' : '#0F172A';
       ctx.fillRect(0, 0, viewW, viewH);
 
       // Subtle diner checker tiles near bottom floor
       const tile = 48;
-      ctx.fillStyle = '#141E33';
+      ctx.fillStyle = isLight ? '#ECE3D2' : '#141E33';
       for (let y = Math.floor(viewH * 0.65); y < viewH; y += tile) {
         for (let x = 0; x < viewW; x += tile) {
           if ((Math.floor(x / tile) + Math.floor(y / tile)) % 2 === 0) {

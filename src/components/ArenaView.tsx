@@ -8,6 +8,7 @@ import type {
   ArenaUpgradeCard,
   GameSettings,
   QteKey,
+  ResolvedTheme,
   RunSaveState,
   ShiftResult,
 } from '../types/game';
@@ -16,6 +17,7 @@ import { DashBoltIcon, GearIcon, TipCoinIcon } from './ArcadeIcons';
 interface ArenaViewProps {
   run: RunSaveState;
   settings: GameSettings;
+  resolvedTheme: ResolvedTheme;
   settingsOpen: boolean;
   onOpenSettings: () => void;
   onShiftComplete: (result: ShiftResult) => void;
@@ -58,6 +60,7 @@ const QTE_ARROW_LABEL: Record<QteKey, { glyph: string; keyHint: string }> = {
 export function ArenaView({
   run,
   settings,
+  resolvedTheme,
   settingsOpen,
   onOpenSettings,
   onShiftComplete,
@@ -87,7 +90,7 @@ export function ArenaView({
     const engine = new ArenaEngine(
       canvas,
       run,
-      { fpsCap: settings.fpsCap, screenShake: settings.screenShake },
+      { fpsCap: settings.fpsCap, screenShake: settings.screenShake, theme: resolvedTheme },
       {
         onHudUpdate: (snapshot) => setHud(snapshot),
         onLevelUpChoices: (cards) => setLevelChoices(cards),
@@ -143,8 +146,9 @@ export function ArenaView({
     engineRef.current?.updateOptions({
       fpsCap: settings.fpsCap,
       screenShake: settings.screenShake,
+      theme: resolvedTheme,
     });
-  }, [settings.fpsCap, settings.screenShake]);
+  }, [settings.fpsCap, settings.screenShake, resolvedTheme]);
 
   // Sync pause state (manual pause, settings modal, or level-up modal)
   useEffect(() => {
