@@ -67,6 +67,7 @@ export function ArenaView({
   const [levelChoices, setLevelChoices] = useState<ArenaUpgradeCard[] | null>(null);
   const [manualPaused, setManualPaused] = useState(false);
   const [qteBanner, setQteBanner] = useState<'success' | 'missed' | null>(null);
+  const qteBannerTimerRef = useRef<number | null>(null);
 
   // Virtual joystick touch tracking
   const joyOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -88,7 +89,13 @@ export function ArenaView({
         onShiftComplete: (result) => onShiftComplete(result),
         onQteBanner: (status) => {
           setQteBanner(status);
-          window.setTimeout(() => setQteBanner(null), 1500);
+          if (qteBannerTimerRef.current !== null) {
+            window.clearTimeout(qteBannerTimerRef.current);
+          }
+          qteBannerTimerRef.current = window.setTimeout(() => {
+            setQteBanner(null);
+            qteBannerTimerRef.current = null;
+          }, 1500);
         },
       },
     );
@@ -114,6 +121,9 @@ export function ArenaView({
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      if (qteBannerTimerRef.current !== null) {
+        window.clearTimeout(qteBannerTimerRef.current);
+      }
       document.removeEventListener('visibilitychange', handleVisibility);
       resizeObserver.disconnect();
       engine.destroy();

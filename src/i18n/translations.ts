@@ -174,8 +174,6 @@ export const TRANSLATIONS = {
     cancelBtn: 'Cancel',
 
     versionLabel: 'Version',
-    engineLabel: 'Tech Stack',
-    developerLabel: 'Developer',
     privacyHeader: 'Privacy Policy',
     privacyUpdated: 'Effective Date: Current Release',
     privacyIntro:
@@ -389,8 +387,6 @@ export const TRANSLATIONS = {
     cancelBtn: 'Batal',
 
     versionLabel: 'Versi',
-    engineLabel: 'Teknologi',
-    developerLabel: 'Pengembang',
     privacyHeader: 'Kebijakan Privasi',
     privacyUpdated: 'Berlaku untuk Versi Saat Ini',
     privacyIntro:

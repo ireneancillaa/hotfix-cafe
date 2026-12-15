@@ -1,8 +1,6 @@
 import type { CareerStats, FpsCap, GameSettings, Language, RunSaveState } from '../types/game';
 
 const SETTINGS_KEY = 'hotfix_cafe_settings_v1';
-const STATS_KEY = 'hotfix_cafe_stats_v1';
-const RUN_KEY = 'hotfix_cafe_run_v1';
 
 export const DEFAULT_SETTINGS: GameSettings = {
   language: 'en',
@@ -49,15 +47,7 @@ function safeSet(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // Ignore quota or private-mode errors gracefully
-  }
-}
-
-function safeRemove(key: string): void {
-  try {
-    window.localStorage.removeItem(key);
-  } catch {
-    // Ignore
+    // Ignore storage quota or private-mode errors
   }
 }
 
@@ -97,64 +87,4 @@ export function loadSettings(): GameSettings {
 
 export function saveSettings(settings: GameSettings): void {
   safeSet(SETTINGS_KEY, JSON.stringify(settings));
-}
-
-export function loadCareerStats(): CareerStats {
-  const raw = safeGet(STATS_KEY);
-  if (!raw) return { ...DEFAULT_STATS };
-  try {
-    const parsed = JSON.parse(raw) as Partial<CareerStats>;
-    return {
-      shiftsPlayed: typeof parsed.shiftsPlayed === 'number' ? parsed.shiftsPlayed : 0,
-      totalBugsSquashed: typeof parsed.totalBugsSquashed === 'number' ? parsed.totalBugsSquashed : 0,
-      bestScore: typeof parsed.bestScore === 'number' ? parsed.bestScore : 0,
-      highestDayCleared: typeof parsed.highestDayCleared === 'number' ? parsed.highestDayCleared : 0,
-      victories: typeof parsed.victories === 'number' ? parsed.victories : 0,
-    };
-  } catch {
-    return { ...DEFAULT_STATS };
-  }
-}
-
-export function saveCareerStats(stats: CareerStats): void {
-  safeSet(STATS_KEY, JSON.stringify(stats));
-}
-
-export function loadRunState(): RunSaveState | null {
-  const raw = safeGet(RUN_KEY);
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<RunSaveState>;
-    if (typeof parsed.day !== 'number' || parsed.day < 1 || parsed.day > 5) {
-      return null;
-    }
-    const base = createNewRunState();
-    return {
-      day: parsed.day,
-      tips: typeof parsed.tips === 'number' ? parsed.tips : 0,
-      totalScore: typeof parsed.totalScore === 'number' ? parsed.totalScore : 0,
-      selectedBrewId: parsed.selectedBrewId ?? base.selectedBrewId,
-      upgradeLevels: {
-        espresso_machine: parsed.upgradeLevels?.espresso_machine ?? 0,
-        counter_shield: parsed.upgradeLevels?.counter_shield ?? 0,
-        neon_sign: parsed.upgradeLevels?.neon_sign ?? 0,
-        turbo_grinder: parsed.upgradeLevels?.turbo_grinder ?? 0,
-      },
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function saveRunState(run: RunSaveState): void {
-  safeSet(RUN_KEY, JSON.stringify(run));
-}
-
-export function clearRunState(): void {
-  safeRemove(RUN_KEY);
-}
-
-export function resetAllGameProgress(): void {
-  safeRemove(RUN_KEY);
-  safeRemove(STATS_KEY);
 }
