@@ -24,6 +24,8 @@ export interface GameSettings {
   theme: ThemeMode;
   masterVolume: number; // 0..1
   sfxMuted: boolean;
+  musicVolume: number; // 0..1
+  musicMuted: boolean;
   showFps: boolean;
   fpsCap: FpsCap;
   screenShake: boolean;

@@ -29,7 +29,7 @@ const INITIAL_HUD: ArenaHudSnapshot = {
   hp: 100,
   maxHp: 100,
   xp: 0,
-  xpToNext: 24,
+  xpToNext: 45,
   level: 1,
   elapsedSec: 0,
   durationSec: 60,

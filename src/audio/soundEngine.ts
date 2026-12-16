@@ -3,16 +3,37 @@
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private musicSource: AudioBufferSourceNode | null = null;
+  private musicGain: GainNode | null = null;
   private masterVolume = 0.7;
   private muted = false;
+  private musicVolume = 0.18;
+  private musicMuted = false;
 
-  public configure(volume: number, muted: boolean): void {
+  public configure(
+    volume: number,
+    muted: boolean,
+    musicVolume = this.musicVolume,
+    musicMuted = this.musicMuted,
+  ): void {
     this.masterVolume = Math.max(0, Math.min(1, volume));
     this.muted = muted;
+    this.musicVolume = Math.max(0, Math.min(1, musicVolume));
+    this.musicMuted = musicMuted;
+
+    if (this.ctx) {
+      if (this.musicGain) {
+        this.musicGain.gain.setTargetAtTime(
+          this.musicMuted ? 0 : this.musicVolume,
+          this.ctx.currentTime,
+          0.08,
+        );
+      }
+      if (!this.musicMuted && this.musicVolume > 0.001 && !this.musicSource) this.startMusic();
+    }
   }
 
   private ensureContext(): AudioContext | null {
-    if (this.muted || this.masterVolume <= 0.001) return null;
     if (typeof window === 'undefined') return null;
 
     if (!this.ctx) {
@@ -29,6 +50,75 @@ class SoundEngine {
     return this.ctx;
   }
 
+  public startMusic(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || this.musicMuted || this.musicVolume <= 0.001 || this.musicSource) return;
+
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = this.createMusicLoop(ctx);
+    source.loop = true;
+    gain.gain.setValueAtTime(this.musicVolume, ctx.currentTime);
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+
+    this.musicSource = source;
+    this.musicGain = gain;
+  }
+
+  private createMusicLoop(ctx: AudioContext): AudioBuffer {
+    const bpm = 100;
+    const beat = 60 / bpm;
+    const bar = beat * 4;
+    const barCount = 4;
+    const duration = bar * barCount;
+    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    const sampleRate = ctx.sampleRate;
+    const chords = [
+      { notes: [57, 60, 64], bass: 45, melody: [69, 72, 76, 72, 69, 67, 64, 67] },
+      { notes: [53, 57, 60], bass: 41, melody: [69, 72, 77, 72, 69, 65, 64, 65] },
+      { notes: [48, 52, 55], bass: 36, melody: [67, 72, 76, 72, 67, 64, 62, 64] },
+      { notes: [55, 59, 62], bass: 43, melody: [67, 71, 74, 71, 67, 64, 62, 64] },
+    ];
+    const midiToHz = (note: number) => 440 * 2 ** ((note - 69) / 12);
+
+    const addNote = (midi: number, startSec: number, lengthSec: number, volume: number) => {
+      const start = Math.floor(startSec * sampleRate);
+      const length = Math.min(Math.floor(lengthSec * sampleRate), samples.length - start);
+      const frequency = midiToHz(midi);
+      const attackSamples = Math.max(1, Math.floor(sampleRate * 0.012));
+      for (let i = 0; i < length; i++) {
+        const t = i / sampleRate;
+        const attack = Math.min(1, i / attackSamples);
+        const decay = Math.exp((-3.4 * t) / lengthSec);
+        const phase = 2 * Math.PI * frequency * t;
+        const tone = Math.sin(phase) * 0.72 + Math.sin(phase * 2) * 0.2 + Math.sin(phase * 3) * 0.08;
+        samples[start + i] += tone * attack * decay * volume;
+      }
+    };
+
+    chords.forEach((chord, barIndex) => {
+      const barStart = barIndex * bar;
+      addNote(chord.bass, barStart, beat * 1.7, 0.28);
+      addNote(chord.bass, barStart + beat * 2, beat * 1.5, 0.2);
+
+      const arp = [0, 2, 1, 2, 0, 2, 1, 2];
+      arp.forEach((noteIndex, step) => {
+        addNote(chord.notes[noteIndex] + 12, barStart + step * beat / 2, beat * 0.36, 0.12);
+      });
+
+      chord.melody.forEach((note, step) => {
+        if (step % 2 === 0 || step === 7) {
+          addNote(note, barStart + step * beat / 2, beat * 0.42, 0.1);
+        }
+      });
+    });
+
+    return buffer;
+  }
+
   private playTone(
     freqStart: number,
     freqEnd: number,
@@ -37,6 +127,7 @@ class SoundEngine {
     gainPeak: number,
     delaySec = 0,
   ): void {
+    if (this.muted || this.masterVolume <= 0.001) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 

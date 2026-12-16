@@ -76,10 +76,26 @@ export function App() {
 
   // Sync audio engine & persist settings (language, audio, FPS) regardless of Guest/Auth
   useEffect(() => {
-    soundEngine.configure(settings.masterVolume, settings.sfxMuted);
+    soundEngine.configure(
+      settings.masterVolume,
+      settings.sfxMuted,
+      settings.musicVolume,
+      settings.musicMuted,
+    );
     saveSettings(settings);
     document.documentElement.lang = settings.language;
   }, [settings]);
+
+  // Start procedural background music after the first user gesture to satisfy browser autoplay rules.
+  useEffect(() => {
+    const unlockMusic = () => soundEngine.startMusic();
+    window.addEventListener('pointerdown', unlockMusic);
+    window.addEventListener('keydown', unlockMusic);
+    return () => {
+      window.removeEventListener('pointerdown', unlockMusic);
+      window.removeEventListener('keydown', unlockMusic);
+    };
+  }, []);
 
   const persistRunIfSignedIn = (nextRun: RunSaveState | null) => {
     if (!user) return;
@@ -94,7 +110,7 @@ export function App() {
   const handleToggleMute = () => {
     setSettings((prev) => {
       const nextMuted = !prev.sfxMuted;
-      soundEngine.configure(prev.masterVolume, nextMuted);
+      soundEngine.configure(prev.masterVolume, nextMuted, prev.musicVolume, prev.musicMuted);
       if (!nextMuted) soundEngine.playClick();
       return { ...prev, sfxMuted: nextMuted };
     });

@@ -254,7 +254,7 @@ export class ArenaEngine {
   private hpRegenPerSec = 0;
   private baseSpeed = 235;
   private xp = 0;
-  private xpToNext = 24;
+  private xpToNext = 45;
   private level = 1;
   private invulnTimer = 0;
 
@@ -1324,7 +1324,8 @@ export class ArenaEngine {
           if (this.xp >= this.xpToNext) {
             this.xp -= this.xpToNext;
             this.level += 1;
-            this.xpToNext = Math.round(this.xpToNext * 1.32 + 10);
+            // Slow the early upgrade cadence and widen the gap by 20 XP per level.
+            this.xpToNext += 20;
             this.triggerLevelUp();
             return;
           }

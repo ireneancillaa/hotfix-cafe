@@ -187,15 +187,15 @@ export function SettingsModal({
             <div className="space-y-5">
               <div className="rounded-lg border border-diner-border bg-diner-elevated p-4">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="master-volume" className="text-sm font-semibold text-diner-cream">
-                    {t('masterVolumeLabel')}
+                  <label htmlFor="sfx-volume" className="text-sm font-semibold text-diner-cream">
+                    {t('sfxVolumeLabel')}
                   </label>
                   <span className="font-mono text-sm font-semibold text-diner-amber tabular-nums">
                     {Math.round(settings.masterVolume * 100)}%
                   </span>
                 </div>
                 <input
-                  id="master-volume"
+                  id="sfx-volume"
                   type="range"
                   min={0}
                   max={100}
@@ -205,11 +205,50 @@ export function SettingsModal({
                 />
               </div>
 
+              <div className="rounded-lg border border-diner-border bg-diner-elevated p-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="music-volume" className="text-sm font-semibold text-diner-cream">
+                    {t('musicVolumeLabel')}
+                  </label>
+                  <span className="font-mono text-sm font-semibold text-diner-amber tabular-nums">
+                    {Math.round(settings.musicVolume * 100)}%
+                  </span>
+                </div>
+                <input
+                  id="music-volume"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(settings.musicVolume * 100)}
+                  onChange={(e) => onUpdateSettings({ musicVolume: Number(e.target.value) / 100 })}
+                  className="mt-3 h-3 w-full cursor-pointer accent-diner-amber"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-diner-border bg-diner-elevated p-4">
+                <span className="text-sm font-semibold text-diner-cream">{t('muteMusicLabel')}</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label={t('muteMusicLabel')}
+                  aria-checked={settings.musicMuted}
+                  onClick={() => onUpdateSettings({ musicMuted: !settings.musicMuted })}
+                  className={`min-h-[44px] min-w-[78px] shrink-0 rounded-lg px-3.5 text-sm font-bold ${
+                    settings.musicMuted
+                      ? 'bg-diner-coral text-diner-bg'
+                      : 'bg-diner-teal text-diner-bg'
+                  }`}
+                >
+                  {settings.musicMuted ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
               <div className="flex items-center justify-between gap-3 rounded-lg border border-diner-border bg-diner-elevated p-4">
                 <span className="text-sm font-semibold text-diner-cream">{t('muteSfxLabel')}</span>
                 <button
                   type="button"
                   role="switch"
+                  aria-label={t('muteSfxLabel')}
                   aria-checked={settings.sfxMuted}
                   onClick={() => onUpdateSettings({ sfxMuted: !settings.sfxMuted })}
                   className={`min-h-[44px] min-w-[78px] shrink-0 rounded-lg px-3.5 text-sm font-bold ${

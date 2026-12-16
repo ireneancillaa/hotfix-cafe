@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   theme: 'system',
   masterVolume: 0.7,
   sfxMuted: false,
+  musicVolume: 0.18,
+  musicMuted: false,
   showFps: false,
   fpsCap: 60,
   screenShake: true,
@@ -77,6 +79,12 @@ export function loadSettings(): GameSettings {
           ? parsed.masterVolume
           : DEFAULT_SETTINGS.masterVolume,
       sfxMuted: typeof parsed.sfxMuted === 'boolean' ? parsed.sfxMuted : DEFAULT_SETTINGS.sfxMuted,
+      musicVolume:
+        typeof parsed.musicVolume === 'number' && parsed.musicVolume >= 0 && parsed.musicVolume <= 1
+          ? parsed.musicVolume
+          : DEFAULT_SETTINGS.musicVolume,
+      musicMuted:
+        typeof parsed.musicMuted === 'boolean' ? parsed.musicMuted : DEFAULT_SETTINGS.musicMuted,
       showFps: typeof parsed.showFps === 'boolean' ? parsed.showFps : DEFAULT_SETTINGS.showFps,
       fpsCap: isFpsCap(parsed.fpsCap) ? parsed.fpsCap : DEFAULT_SETTINGS.fpsCap,
       screenShake:

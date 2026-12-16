@@ -156,8 +156,10 @@ export const TRANSLATIONS = {
     englishOption: 'English (Default)',
     indonesianOption: 'Bahasa Indonesia',
 
-    masterVolumeLabel: 'Master Volume',
+    sfxVolumeLabel: 'Sound Effects Volume',
     muteSfxLabel: 'Mute All Sound Effects',
+    musicVolumeLabel: 'Background Music Volume',
+    muteMusicLabel: 'Mute Background Music',
     testSoundBtn: 'Test Arcade Sound',
 
     themeLabel: 'Display Theme',
@@ -384,8 +386,10 @@ export const TRANSLATIONS = {
     englishOption: 'English (Default)',
     indonesianOption: 'Bahasa Indonesia',
 
-    masterVolumeLabel: 'Volume Utama',
+    sfxVolumeLabel: 'Volume Efek Suara',
     muteSfxLabel: 'Matikan Semua Efek Suara',
+    musicVolumeLabel: 'Volume Musik Latar',
+    muteMusicLabel: 'Matikan Musik Latar',
     testSoundBtn: 'Coba Suara Arcade',
 
     themeLabel: 'Tema Tampilan',
