@@ -195,7 +195,7 @@ export const TRANSLATIONS = {
       'Hotfix Café is committed to respecting your privacy. This policy outlines how gameplay and preference data are handled when you use this application.',
     privacySec1Title: '1. Local-Only Data Storage',
     privacySec1Body:
-      'All application data, including language preferences, audio and display settings, local account credentials (stored using salted SHA-256 hashing), shift progress, and gameplay statistics, is stored exclusively in your browser\'s localStorage on your device. Guest mode sessions remain in temporary memory only and are discarded when you close the tab.',
+      'All application data, including language preferences, audio and display settings, local account credentials (stored using salted SHA-256 hashing), shift progress, and gameplay statistics, is stored exclusively in your browser\'s localStorage on your device. Account data is separate for each browser and device, and is not synced: an account created in Safari will not appear in Chrome or on another device. Guest mode sessions remain in temporary memory only and are discarded when you close the tab.',
     privacySec2Title: '2. Zero External Collection or Tracking',
     privacySec2Body:
       'Hotfix Café operates entirely client-side. We do not collect personally identifiable information, deploy third-party analytics or advertising cookies, or transmit your account or gameplay data to external servers.',
@@ -423,7 +423,7 @@ export const TRANSLATIONS = {
       'Hotfix Café berkomitmen menjaga privasi pengguna. Kebijakan ini menjelaskan bagaimana data permainan dan preferensi dikelola saat kamu menggunakan aplikasi ini.',
     privacySec1Title: '1. Penyimpanan Data Lokal',
     privacySec1Body:
-      'Seluruh data aplikasi, termasuk pilihan bahasa, pengaturan audio dan tampilan, kredensial akun lokal (disimpan menggunakan hash SHA-256 dengan salt), progres shift, dan statistik bermain, disimpan sepenuhnya secara lokal di localStorage browser pada perangkat kamu. Sesi Mode Guest hanya disimpan sementara di memori dan akan terhapus otomatis saat tab ditutup.',
+      'Seluruh data aplikasi, termasuk pilihan bahasa, pengaturan audio dan tampilan, kredensial akun lokal (disimpan menggunakan hash SHA-256 dengan salt), progres shift, dan statistik bermain, disimpan sepenuhnya secara lokal di localStorage browser pada perangkat kamu. Data akun tersimpan terpisah di setiap browser dan perangkat, serta tidak disinkronkan: akun yang dibuat di Safari tidak akan muncul di Chrome atau perangkat lain. Sesi Mode Guest hanya disimpan sementara di memori dan akan terhapus otomatis saat tab ditutup.',
     privacySec2Title: '2. Tanpa Pelacakan & Server Eksternal',
     privacySec2Body:
       'Hotfix Café berjalan sepenuhnya di sisi klien (client-side). Aplikasi ini tidak mengumpulkan informasi pribadi, tidak menggunakan cookie iklan maupun analitik pihak ketiga, dan tidak mengirimkan data akun atau permainan ke server eksternal mana pun.',
